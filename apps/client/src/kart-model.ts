@@ -60,29 +60,43 @@ function mergeStaticParts(parent: THREE.Object3D, keep: ReadonlySet<THREE.Object
   }
 }
 
-const EYE_HEIGHT = -.07, EYE_TURN = .24;
+const EYE_HEIGHT = -.07, EYE_TURN = .24, EYE_WIDE = .88, EYE_TALL = .66;
+const bump = (x: number, y: number, wide: number, tall: number) => Math.exp(-((x / wide) ** 2) - (y / tall) ** 2);
+/** Nose, brow, eye sockets, cheekbones and chin: how far the face stands out from a smooth oval. */
+function relief(x: number, y: number) {
+  const side = Math.abs(x);
+  return .062 * bump(x, y + .2, .046, .036) + .03 * bump(x, y + .1, .036, .09) + .02 * bump(side - .04, y + .212, .024, .022)
+    - .036 * bump(side - .2, y + .07, .1, .075) + .014 * bump(side - .19, y - .06, .13, .04) + .014 * bump(side - .27, y + .2, .1, .07)
+    + .02 * bump(x, y + .32, .085, .036) - .012 * bump(x, y + .385, .08, .022) + .022 * bump(x, y + .46, .08, .05);
+}
 
 /** A smooth face that narrows from the temples to a small chin, with no separate cheeks. `surface` gives its front at a point. */
 function createFaceShape(taper: number, blush: number) {
-  const width = (v: number) => .525 * (1 - taper * THREE.MathUtils.smoothstep(-v, -.1, 1.15));
+  const width = (v: number) => .505 * (1 - taper * THREE.MathUtils.smoothstep(-v, -.1, 1.15));
   const height = (v: number) => -.08 + v * (v < 0 ? .47 : .46);
   const depth = (w: number) => -.27 - Math.sign(w) * .385 * Math.abs(w) ** .82;
   // The seam is turned to the back of the head, under the hair.
-  const geometry = new THREE.SphereGeometry(1, 72, 54).rotateY(Math.PI / 2);
+  const geometry = new THREE.SphereGeometry(1, 104, 88).rotateY(Math.PI / 2);
   const position = geometry.attributes.position, colors = new Float32Array(position.count * 3);
   for (let i = 0; i < position.count; i++) {
     const v = position.getY(i), x = position.getX(i) * width(v), y = height(v), front = -position.getZ(i);
-    position.setXYZ(i, x, y, depth(front));
-    const pink = front > 0 ? blush * Math.exp(-(((Math.abs(x) - .3) / .085) ** 2) - ((y + .235) / .05) ** 2) : 0;
-    colors.set([1, 1 - pink * .42, 1 - pink * .36], i * 3);
+    position.setXYZ(i, x, y, depth(front) - (front > 0 ? relief(x, y) * THREE.MathUtils.smoothstep(front, 0, .3) : 0));
+    const pink = front > 0 ? blush * bump(Math.abs(x) - .29, y + .22, .12, .075) : 0;
+    // Warmer at the nose and lips' edge, cooler in the sockets, as thin skin is.
+    const warm = front > 0 ? pink * .5 + .22 * bump(x, y + .2, .07, .04) : 0, dim = front > 0 ? .1 * bump(Math.abs(x) - .2, y + .06, .12, .09) : 0;
+    colors.set([1 - dim, 1 - warm * .4 - dim * 1.2, 1 - warm * .4 - dim], i * 3);
   }
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geometry.computeVertexNormals();
+  // The back of the head is under the hair and helmet, so only the face is kept.
+  const index = geometry.index!.array, kept: number[] = [];
+  for (let i = 0; i < index.length; i += 3) if (position.getZ(index[i]) < -.12) kept.push(index[i], index[i + 1], index[i + 2]);
+  geometry.setIndex(kept);
   return {
     geometry,
     surface(x: number, y: number) {
       const v = (y + .08) / (y < -.08 ? .47 : .46), u = x / width(v);
-      return depth(Math.sqrt(Math.max(0, 1 - u * u - v * v)));
+      return depth(Math.sqrt(Math.max(0, 1 - u * u - v * v))) - relief(x, y);
     },
   };
 }
@@ -99,7 +113,7 @@ export function createMochiKart(character: Character = CHARACTERS[0]) {
   const weave = createSurfaceDetail(), tread = createTireTreadDetail();
   weave.repeat.set(3, 3); tread.repeat.set(7, 2);
   const strands = createStrandDetail(), cloth = createClothDetail(), contact = createContactShadow();
-  strands.repeat.set(3, 1); cloth.repeat.set(7, 7);
+  strands.repeat.set(5, 1); cloth.repeat.set(15, 15);
   const paint = new THREE.MeshPhysicalMaterial({ color: shade(character.color, -.08), roughness: .36, metalness: .32, clearcoat: 1, clearcoatRoughness: .07 });
   const pale = material('#f3e2c9', .42);
   const trim = material(character.trim, .5);
@@ -111,24 +125,24 @@ export function createMochiKart(character: Character = CHARACTERS[0]) {
   const taillight = new THREE.MeshPhysicalMaterial({ color: '#a3121f', roughness: .16, clearcoat: 1, emissive: '#e01f2e', emissiveIntensity: .7 });
   const leather = material(shade(character.trim, -.45), .58);
   leather.bumpMap = weave; leather.bumpScale = .8;
-  const suit = new THREE.MeshPhysicalMaterial({ color: shade(character.color, -.2), roughness: .88, sheen: .5, sheenRoughness: .6, sheenColor: shade(character.color, .4), bumpMap: cloth, bumpScale: 1.5 });
+  const suit = new THREE.MeshPhysicalMaterial({ color: shade(character.color, -.2), roughness: .88, sheen: .5, sheenRoughness: .6, sheenColor: shade(character.color, .4), bumpMap: cloth, bumpScale: .7 });
   const furColor = character.fur ?? (character.animal === 'dog' ? character.trim : character.color);
   const fur = new THREE.MeshPhysicalMaterial({ color: furColor, roughness: .95, sheen: 1, sheenRoughness: .4, sheenColor: shade(character.fur ?? character.color, .55), bumpMap: strands, bumpScale: 2.6 });
   const innerFur = new THREE.MeshPhysicalMaterial({ color: '#f6cdbf', roughness: .95, sheen: .8, sheenRoughness: .5, sheenColor: new THREE.Color('#fff0e8'), bumpMap: weave, bumpScale: 1.6 });
-  const skin = new THREE.MeshPhysicalMaterial({ color: '#f2bd9d', roughness: .58, sheen: .3, sheenRoughness: .5, sheenColor: new THREE.Color('#ffb09c') });
+  const skin = new THREE.MeshPhysicalMaterial({ color: '#dba283', roughness: .52, sheen: .35, sheenRoughness: .45, sheenColor: new THREE.Color('#e88f74'), bumpMap: weave, bumpScale: .12 });
   // One smooth surface; the blush is tinted into it instead of being modelled on top.
   const faceSkin = skin.clone();
   faceSkin.vertexColors = true;
   const hair = new THREE.MeshPhysicalMaterial({ color: character.animal === 'cat' ? '#4a3128' : character.animal === 'dog' ? '#6d4a30' : character.animal === 'bear' ? '#2c1d17' : character.animal === 'pig' ? '#3b2a20' : '#5a3527', roughness: .4, sheen: .5, sheenRoughness: .3, sheenColor: new THREE.Color('#c58a62'), bumpMap: strands, bumpScale: 3.2, anisotropy: .6, anisotropyRotation: Math.PI / 2 });
   const ink = material('#1f161a', .35);
-  const eyeWhite = new THREE.MeshPhysicalMaterial({ color: '#fdf9f4', roughness: .2, clearcoat: 1, clearcoatRoughness: .04 });
+  const eyeWhite = new THREE.MeshPhysicalMaterial({ color: '#ebe4dd', roughness: .16, clearcoat: 1, clearcoatRoughness: .04 });
   const irisColor = character.animal === 'cat' ? '#2f7f78' : character.animal === 'turtle' ? '#5d7a34' : character.animal === 'dog' ? '#7b5226' : character.animal === 'bear' ? '#5b3a1e' : character.animal === 'pig' ? '#3f6a8c' : '#8a4538';
   const iris = new THREE.MeshPhysicalMaterial({ color: irisColor, roughness: .12, clearcoat: 1, clearcoatRoughness: .03 });
   const irisGlow = new THREE.MeshPhysicalMaterial({ color: shade(irisColor, .2), roughness: .12, clearcoat: 1, clearcoatRoughness: .03 });
   const sparkle = new THREE.MeshBasicMaterial({ color: '#ffffff' });
   const visor = new THREE.MeshPhysicalMaterial({ color: '#27313c', roughness: .06, metalness: .2, clearcoat: 1, transparent: true, opacity: .72 });
   const glass = new THREE.MeshPhysicalMaterial({ color: '#cfe4ea', roughness: .05, transparent: true, opacity: .36, side: THREE.DoubleSide, depthWrite: false });
-  const lips = material('#b9605a', .5);
+  const lips = material(character.boy ? '#b06a5c' : '#b4564f', .38);
   const sphere = new THREE.SphereGeometry(1, 22, 15), bead = new THREE.SphereGeometry(1, 11, 8);
 
   function add<T extends THREE.BufferGeometry>(parent: THREE.Object3D, geometry: T, mat: THREE.Material, position: number[], rotation: number[] = [0, 0, 0]) {
@@ -227,8 +241,8 @@ export function createMochiKart(character: Character = CHARACTERS[0]) {
   rounded(driver, metal, [0, 1.52, .015], [.028, .5, .03], .01, [.12, 0, 0]);
   rounded(driver, leather, [0, 1.2, .36], [.86, .11, .74], .05);
   for (const side of [-1, 1]) {
-    ellipsoid(driver, suit, [side * .42, 1.78, .3], [.2, .2, .2]);
-    pipe(driver, suit, [[side * .43, 1.78, .28], [side * .56, 1.56, .04], [side * .44, 1.46, -.2], [side * .37, 1.47, -.32]], .135);
+    ellipsoid(driver, suit, [side * .395, 1.77, .3], [.18, .17, .18]);
+    pipe(driver, suit, [[side * .43, 1.78, .28], [side * .545, 1.56, .04], [side * .44, 1.46, -.2], [side * .37, 1.47, -.32]], .118);
     pipe(driver, trim, [[side * .455, 1.93, .3], [side * .6, 1.76, .18], [side * .66, 1.6, .05]], .03);
     ellipsoid(driver, pale, [side * .37, 1.48, -.27], [.155, .15, .09]);
     ellipsoid(driver, leather, [side * .36, 1.5, -.39], [.15, .14, .15]);
@@ -259,8 +273,9 @@ export function createMochiKart(character: Character = CHARACTERS[0]) {
   }
 
   const head = new THREE.Group();
-  head.position.set(0, 2.17, .3);
-  head.scale.setScalar(.74);
+  head.name = 'head';
+  head.position.set(0, 2.13, .3);
+  head.scale.setScalar(.66);
   driver.add(head);
   ellipsoid(head, hair, [0, .15, .04], [.665, .67, .6]);
   const face = createFaceShape(character.boy ? .24 : .34, character.boy ? .22 : .62);
@@ -309,21 +324,24 @@ export function createMochiKart(character: Character = CHARACTERS[0]) {
     // Tall, clear eyes: a soft white, an iris that lightens towards the bottom, and a tapering upper lash.
     const x = side * .205, y = EYE_HEIGHT, z = face.surface(x, y), turn = [0, -side * EYE_TURN, 0];
     /** A point on the eye, measured outwards, upwards and towards the viewer. */
-    const at = (out: number, up: number, front: number) => [x + side * out, y + up, z - front + out * Math.sin(EYE_TURN)];
-    ellipsoid(head, eyeWhite, at(0, 0, -.012), [.122, .15, .03], turn);
-    ellipsoid(gaze, ink, at(-.008, -.002, -.004), [.092, .128, .029], turn);
-    ellipsoid(gaze, iris, at(-.008, -.012, .001), [.083, .114, .029], turn);
-    ellipsoid(gaze, irisGlow, at(-.008, -.062, .01), [.058, .056, .024], turn);
-    ellipsoid(gaze, ink, at(-.008, .002, .014), [.036, .056, .023], turn);
-    ellipsoid(gaze, sparkle, [x - .03, y + .05, z - .034], [.024, .031, .008]);
-    ellipsoid(gaze, sparkle, [x + .03, y - .062, z - .032], [.011, .014, .006]);
-    pipe(head, ink, [at(-.104, .085, .008), at(-.06, .134, .012), at(.01, .154, .012), at(.085, .12, .01), at(.128, .035, .006)], character.boy ? .012 : .0145);
-    if (!character.boy) for (const [out, up] of [[.168, .085], [.172, .035]]) pipe(head, ink, [at(.1, .09, .01), at(.13, .05, .008), at(out, up, -.006)], .01);
+    const at = (out: number, up: number, front: number) => [x + side * out * EYE_WIDE, y + up * EYE_TALL, z - front + out * Math.sin(EYE_TURN)];
+    const oval = (wide: number, tall: number, deep: number) => [wide * EYE_WIDE, tall * EYE_TALL, deep];
+    ellipsoid(head, eyeWhite, at(0, 0, -.012), oval(.122, .15, .03), turn);
+    ellipsoid(gaze, ink, at(-.008, -.002, -.004), oval(.09, .12, .029), turn);
+    ellipsoid(gaze, iris, at(-.008, -.012, .001), oval(.083, .111, .029), turn);
+    ellipsoid(gaze, irisGlow, at(-.008, -.062, .01), oval(.056, .05, .024), turn);
+    ellipsoid(gaze, ink, at(-.008, .002, .014), oval(.037, .05, .023), turn);
+    ellipsoid(gaze, sparkle, [x - .024, y + .03, z - .034], [.014, .015, .008]);
+    ellipsoid(gaze, sparkle, [x + .02, y - .034, z - .032], [.006, .006, .005]);
+    pipe(head, ink, [at(-.104, .085, .008), at(-.06, .134, .012), at(.01, .154, .012), at(.085, .12, .01), at(.128, .035, .006)], character.boy ? .0075 : .011);
+    if (!character.boy) for (const [out, up] of [[.168, .085], [.172, .035]]) pipe(head, ink, [at(.1, .09, .01), at(.13, .05, .008), at(out, up, -.006)], .006);
     pipe(head, lips, [at(-.06, -.148, .004), at(0, -.158, .004), at(.07, -.14, .002)], .005);
     const lid = add(head, lidShape, skin, at(0, 0, -.02), turn), crease = add(head, creaseShape, ink, at(0, 0, 0), turn);
+    crease.scale.set(EYE_WIDE, EYE_TALL, 1);
     lid.visible = crease.visible = false;
     lids.push({ lid, crease });
-    pipe(head, hair, [at(-.07, .238, -.004), at(.01, .244, -.002), at(.105, .2, -.014)], character.boy ? .015 : .009);
+    // Brows lie on the skin itself, since the ridge under them stands proud of the eyes.
+    pipe(head, hair, [[.128, .082], [.17, .1], [.225, .1], [.292, .07]].map(([out, up]) => [side * out, up, face.surface(out, up) - .004]), character.boy ? .017 : .0115);
     // Hair in overlapping locks instead of a single cap edge.
     ellipsoid(head, hair, [side * .045, .235, -.6], [.045, .15, .045], [.12, 0, side * .2]);
     ellipsoid(head, hair, [side * .13, .3, -.55], [.13, .17, .08], [.35, 0, side * .55]);
@@ -335,9 +353,11 @@ export function createMochiKart(character: Character = CHARACTERS[0]) {
       ellipsoid(head, hair, [side * .6, -.56, .36], [.15, .25, .15], [0, 0, side * .35]);
     }
   }
-  // Just a hint of a nose and a small smile.
-  if (character.animal !== 'pig' && character.animal !== 'bear') ellipsoid(head, skin, [0, -.2, face.surface(0, -.2) + .004], [.024, .02, .026]);
-  pipe(head, lips, [[-.062, -.302], [-.03, -.322], [0, -.327], [.03, -.322], [.062, -.302]].map(([mx, my]) => [mx, my, face.surface(mx, my) - .002]), .0085);
+  // Nostrils under the modelled nose, and full lips with a small smile between them.
+  if (character.animal !== 'pig' && character.animal !== 'bear') for (const side of [-1, 1]) ellipsoid(head, lips, [side * .024, -.226, face.surface(side * .024, -.226) + .003], [.011, .005, .007]);
+  for (const side of [-1, 1]) ellipsoid(head, lips, [side * .026, -.311, face.surface(side * .026, -.311) + .004], [.036, .0115, .012], [0, side * -.2, side * .16]);
+  ellipsoid(head, lips, [0, -.336, face.surface(0, -.336) + .004], [.044, .014, .013]);
+  pipe(head, leather, [[-.062, -.302], [-.03, -.322], [0, -.327], [.03, -.322], [.062, -.302]].map(([mx, my]) => [mx, my, face.surface(mx, my) - .0045]), .0035);
   if (character.animal === 'pig') {
     // A snout and a dark button nose, worn like the rest of the costume.
     add(head, new THREE.CylinderGeometry(.078, .09, .05, 30).rotateX(Math.PI / 2), fur, [0, -.195, face.surface(0, -.195) - .012]).scale.set(1.15, .8, 1);
@@ -404,9 +424,9 @@ export function createMochiKart(character: Character = CHARACTERS[0]) {
       lids.forEach(({ lid, crease }, i) => {
         const shut = look?.lids[i] ?? 0;
         lid.visible = crease.visible = shut > .04;
-        lid.scale.set(.138, .012 + .158 * shut, .084);
-        lid.position.y = EYE_HEIGHT + .15 * (1 - shut);
-        crease.position.y = lid.position.y - .16 * shut * (shut > .9 ? .35 : .8);
+        lid.scale.set(.138 * EYE_WIDE, (.012 + .158 * shut) * EYE_TALL, .084);
+        lid.position.y = EYE_HEIGHT + .15 * EYE_TALL * (1 - shut);
+        crease.position.y = lid.position.y - .16 * EYE_TALL * shut * (shut > .9 ? .35 : .8);
       });
       scarf.rotation.z = reducedMotion ? 0 : Math.sin(time * 7) * Math.min(Math.abs(speed) / 18, 1) * .035;
       scarfTail.rotation.x = reducedMotion ? 0 : Math.sin(time * 9) * Math.min(Math.abs(speed) / 18, 1) * .18;

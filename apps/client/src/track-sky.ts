@@ -67,7 +67,7 @@ void main() {
 }`;
 const fragmentShader = /* glsl */`
 uniform vec3 zenith, horizon, ground, sunColor, sunDirection, cloudLight, cloudShade;
-uniform float time, sunDisc, cloudAmount, stars;
+uniform float time, sunDisc, cloudAmount, stars, haze;
 varying vec3 vDirection;
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float noise(vec2 p) {
@@ -95,6 +95,8 @@ void main() {
   color = mix(color, cloud, cover * cloudAmount);
   color += sunColor * smoothstep(mix(.9994, .9986, stars), mix(.9998, .9989, stars), toSun) * sunDisc * (1.0 - cover);
   color = mix(color, ground, smoothstep(0.0, -.12, dir.y));
+  // Light from the sky is mixed by haze and by everything it bounces off, so shade is only faintly blue.
+  color = mix(color, vec3(dot(color, vec3(.2126, .7152, .0722))), haze);
   gl_FragColor = vec4(color, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -108,7 +110,7 @@ export function createTrackSky(renderer: THREE.WebGLRenderer, look: SkyLook) {
     cloudLight: { value: new THREE.Color(look.cloudLight) }, cloudShade: { value: new THREE.Color(look.cloudShade) },
     cloudAmount: { value: look.cloudAmount }, stars: { value: look.stars ? 1 : 0 },
     // The directional light already supplies the sharp highlight, so the baked light stays soft.
-    sunDisc: { value: 0 },
+    sunDisc: { value: 0 }, haze: { value: look.stars ? .2 : .5 },
   };
   const material = new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, side: THREE.BackSide, depthWrite: false, fog: false });
   const dome = new THREE.Mesh(new THREE.SphereGeometry(300, 48, 24), material);
@@ -123,6 +125,7 @@ export function createTrackSky(renderer: THREE.WebGLRenderer, look: SkyLook) {
   generator.dispose();
   bakeScene.remove(dome);
   uniforms.sunDisc.value = look.stars ? 1.6 : 14;
+  uniforms.haze.value = 0;
 
   return {
     dome, texture: target.texture,

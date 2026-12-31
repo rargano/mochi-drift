@@ -6,7 +6,7 @@ import { createNpcRacers } from '../src/npc-racers.ts';
 test('computer drivers look around on the grid, while racing and after the flag', () => {
   globalThis.matchMedia = () => ({ matches: false });
   const npc = createNpcRacers(TRACKS[0]), heads = [];
-  npc.group.traverse(o => { if (o.type === 'Group' && Math.abs(o.position.y - 2.17) < .001) heads.push(o); });
+  npc.group.traverse(o => { if (o.name === 'head') heads.push(o); });
   assert.equal(heads.length, 3);
   const swing = step => {
     const range = heads.map(() => [Infinity, -Infinity]);

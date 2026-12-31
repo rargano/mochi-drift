@@ -4,6 +4,7 @@ import { terrainHeight } from './ground-surface';
 import { box, joinParts, pole, type Placement } from './prop-geometry';
 import { CLOUD_SHADE, addCloudUniforms } from './atmosphere';
 import { SURFACE_NOISE, patchWorldPosition } from './shore-surface';
+import type { WalkerGroup } from './crowd';
 
 /** Repeatable 0–1 variation. */
 export const wave = (i: number, salt = 0) => { const s = Math.sin(i * 41.7 + salt * 17.3) * 9631.7; return s - Math.floor(s); };
@@ -78,6 +79,14 @@ diffuseColor.rgb *= mix(.6, 1.0, smoothstep(-.05, .75, vWorn.w));
 float run = surfaceNoise(vec2((vWorn.x + vWorn.z) * 2.4, vWorn.y * .2)) * .6 + surfaceNoise(vec2((vWorn.x - vWorn.z) * 5.5, vWorn.y * .45)) * .4;
 diffuseColor.rgb *= mix(vec3(1.0), vec3(.62, .59, .54), smoothstep(.52, .84, run) * smoothstep(2.6, 5.0, vWorn.w) * .6);
 diffuseColor.rgb *= cloudShade(vWorn.xz);`)
+      .replace('#include <normal_fragment_maps>', /* glsl */`#include <normal_fragment_maps>
+{
+  // The same wear, felt as shallow dents, so flat paint catches the light unevenly.
+  float relief = .007;
+  vec3 stepX = dFdx(-vViewPosition), stepY = dFdy(-vViewPosition), alongX = cross(stepY, normal), alongY = cross(normal, stepX);
+  float area = dot(stepX, alongX);
+  normal = normalize(abs(area) * normal - sign(area) * (dFdx(wear) * alongX + dFdy(wear) * alongY) * relief * exp(-length(vViewPosition) * .05));
+}`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (wear - .5) * .3, .08, 1.0);');
   };
   return material;
@@ -104,7 +113,7 @@ export function createSite(track: TrackDefinition) {
     const angle = (i + wave(i, salt) * .7) / count * Math.PI * 2, r = radius + reach + wave(i, salt + 1) * spread;
     return { x: Math.cos(angle) * r, z: Math.sin(angle) * r, i };
   });
-  return { path, reach, painted, beside, groundAt, strew, ring };
+  return { path, reach, painted, beside, groundAt, strew, ring, /** Everyone who moves; set walking once all the props are standing. */ crowd: [] as WalkerGroup[] };
 }
 
 export function lampPost() {

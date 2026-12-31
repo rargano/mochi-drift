@@ -61,7 +61,7 @@ export function schoolBuilding(color: string, trim: string, floors = 4) {
   return joinParts(parts);
 }
 export function pupil(girl: boolean, color: string) {
-  return person({ pose: girl ? 'stand' : 'walk', top: '#f6f5f0', bottom: color, legs: girl ? 'skirt' : 'shorts', hair: girl ? 'long' : 'short', shoes: '#1d1a1a', bag: girl ? '#b3261e' : '#28406b' });
+  return person({ pose: 'stand', top: '#f6f5f0', bottom: color, legs: girl ? 'skirt' : 'shorts', hair: girl ? 'long' : 'short', shoes: '#1d1a1a', bag: girl ? '#b3261e' : '#28406b' });
 }
 
 /** Kasetsart's main hall under a Thai roof, 32 m wide, with its gate. Local -x to the road. */

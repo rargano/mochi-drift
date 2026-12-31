@@ -4,7 +4,8 @@ import type { TrackDefinition } from '@mochi-drift/shared';
 type Shader = { vertexShader: string; fragmentShader: string; uniforms: Record<string, { value: unknown }> };
 
 /** Shared by every material of the track on screen, so shadows, leaves and grass all move together. */
-const skyTime = { value: 0 }, cloudAmount = { value: 0 };
+export const skyTime = { value: 0 };
+const cloudAmount = { value: 0 };
 const CLOUDS: Record<TrackDefinition['environment'], number> = { giza: .16, pattaya: .26, benjakitti: .32, chiangmai: 0, campus: .32, bangkok: .2, korat: .3, khaoyai: .38, phahon: .3 };
 
 export function setAtmosphere(track: TrackDefinition) { cloudAmount.value = CLOUDS[track.environment]; }

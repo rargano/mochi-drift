@@ -105,13 +105,14 @@ export function createTrackView(track: TrackDefinition) {
   return {
     group,
     /** Moves water, boats, trains and sky lanterns. */
-    update(dt: number) { updateAtmosphere(dt); surface.update(dt); animate?.(dt); birds?.update(dt); },
+    update(dt: number, camera?: THREE.Camera) { updateAtmosphere(dt); surface.update(dt); animate(dt, camera); birds?.update(dt); },
     dispose() {
       const geometries = new Set<THREE.BufferGeometry>(), materials = new Set<THREE.Material>();
       group.traverse(object => {
         if (object instanceof THREE.Mesh) {
           geometries.add(object.geometry);
           for (const material of Array.isArray(object.material) ? object.material : [object.material]) materials.add(material);
+          object.customDepthMaterial?.dispose();
           if (object instanceof THREE.InstancedMesh) object.dispose();
         }
       });

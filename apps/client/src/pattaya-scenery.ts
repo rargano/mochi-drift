@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { distanceToRoad, trackFrame, type TrackDefinition } from '@mochi-drift/shared';
 import { terrainNoise } from './ground-surface';
 import { leafMaterial, leafyTree } from './foliage';
-import { headParts, person, toHumanScale } from './people';
+import { headParts, person, toHumanScale, WALK } from './people';
 import { createPalmTrees } from './palm-trees';
 import { box, dot, joinParts, limb, pole, scatter, tint, type Placement } from './prop-geometry';
 import { GLASS, alongRoad, facing, landmarkPlacer, lampPost, stoneMaterial, towerMaterial, wave, type Site } from './scenery-kit';
@@ -122,7 +122,7 @@ export function addPattayaScenery(group: THREE.Group, track: TrackDefinition, si
   ['#e8432f', '#2f8fd0', '#ffb81f', '#2fa36b'].forEach((cloth, kind) => group.add(scatter(umbrella(cloth), painted(.85), loungers.filter(s => s.i % 4 === kind))));
   const people = loungers.filter((_, i) => i % 2 === 0).map((s, i) => ({ x: s.x + Math.sin(s.turn) * .864, z: s.z + Math.cos(s.turn) * .864, turn: s.turn, i }));
   const walkers = [-1, 1].flatMap(side => spots(46, 3.2, .6, side)).map((s, i) => ({ x: s.x, y: .2, z: s.z, turn: s.p.heading + (i % 2 ? 1 : -1) * Math.PI / 2, i }));
-  ['#d8317a', '#2f6fae', '#ffb81f'].forEach((suit, kind) => { group.add(scatter(bather(suit, false, kind), painted(.8), people.filter(p => p.i % 3 === kind)), scatter(bather(suit, true, kind), painted(.8), walkers.filter(p => p.i % 3 === kind))); });
+  ['#d8317a', '#2f6fae', '#ffb81f'].forEach((suit, kind) => { group.add(scatter(bather(suit, false, kind), painted(.8), people.filter(p => p.i % 3 === kind))); site.crowd.push({ figures: [{ geometry: bather(suit, true, kind), material: painted(.8) }], spots: walkers.filter(p => p.i % 3 === kind), ...WALK, speed: 1.2 }); });
 
   const palms = [-1, 1].flatMap(side => spots(40, 4.3, .5, side)).map((s, i) => ({ x: s.x, z: s.z, turn: i * 2.4, size: 1.15 + wave(i, 8) * .5 }));
   group.add(createPalmTrees(palms));

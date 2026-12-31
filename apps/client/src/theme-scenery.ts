@@ -1,7 +1,8 @@
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import type { TrackDefinition } from '@mochi-drift/shared';
 import { addBenjakittiScenery } from './benjakitti-scenery';
 import { addCampusScenery } from './campus-scenery';
+import { addCrowd } from './crowd';
 import { addChiangMaiScenery } from './chiangmai-scenery';
 import { addGizaScenery } from './giza-scenery';
 import { addKhaoYaiScenery } from './khaoyai-scenery';
@@ -18,5 +19,8 @@ const SCENERY: Record<TrackDefinition['environment'], AddScenery> = {
 
 /** Props beside the road. Each kind is one instanced draw call; track-view owns disposal. */
 export function addThemeScenery(group: THREE.Group, track: TrackDefinition) {
-  return SCENERY[track.environment](group, track, createSite(track));
+  const site = createSite(track), ground = new Set(group.children), animate = SCENERY[track.environment](group, track, site);
+  // Of what the track itself laid down, only the checkpoint posts can be walked into.
+  const walk = addCrowd(group, track, site.path, site.crowd, group.children.filter(child => !ground.has(child) || child instanceof THREE.Group));
+  return (dt: number, camera?: THREE.Camera) => { animate?.(dt); walk(dt, camera); };
 }

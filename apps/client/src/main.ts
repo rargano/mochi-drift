@@ -21,6 +21,7 @@ import { createRockProjectiles } from './rock-projectiles';
 import { createDriveDust } from './drive-dust';
 import { followEdge, offRoadSpeed } from './off-road';
 import { PLAYER_ID, addRace, createTournament, isComplete, racesDone, randomLineup, renderStandings, renderTournamentRanking, saveTournament, type Tournament } from './tournament';
+import { applyFilmLook } from './film-look';
 import { createTrackSky, skyLookFor } from './track-sky';
 const gameAudio = createGameAudio();
 const storyPlayer = createStoryPlayer({onCue: cue => { gameAudio.start(); gameAudio.effect(cue); }});
@@ -219,8 +220,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
+applyFilmLook(renderer, 1);
 let trackSky: ReturnType<typeof createTrackSky> | undefined;
 const sunOffset = new THREE.Vector3(-20, 35, 18);
 
@@ -1115,7 +1115,7 @@ function animate() {
   sun.target.position.copy(kart.position);
   sun.position.copy(kart.position).add(sunOffset);
   const sceneryTime = reducedMotion.matches ? 0 : dt;
-  trackView.update(sceneryTime);
+  trackView.update(sceneryTime, camera);
   trackSky?.update(camera, sceneryTime);
   // These screens cover the whole scene, so leave the graphics chip idle behind them.
   // A new track is still drawn once there, to prepare its materials before the countdown.

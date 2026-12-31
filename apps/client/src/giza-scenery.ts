@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { distanceToRoad, type TrackDefinition } from '@mochi-drift/shared';
 import { terrainNoise } from './ground-surface';
-import { headParts, person, toHumanScale } from './people';
+import { headParts, person, STAND, toHumanScale, WALK } from './people';
+import { markLimb } from './stride';
 import { createPalmTrees } from './palm-trees';
 import { boulder, box, dot, joinParts, limb, pole, scatter, tint, type Placement } from './prop-geometry';
 import { alongRoad, facing, landmarkPlacer, stoneMaterial, towerMaterial, wave, type Site } from './scenery-kit';
@@ -99,7 +100,7 @@ function camel(cloth: string, rider: boolean) {
     limb([[.95, 1.85, 0], [1.12, 1.5, 0], [1.1, 1.05, 0]], .04, dark),
     box(1, .08, .9, .1, 2.3, 0, cloth), ...[-1, 1].flatMap(side => [box(.95, .75, .07, .1, 1.95, side * .45, cloth), box(.95, .1, .08, .1, 1.62, side * .46, '#f1dfae'), dot(coat, -1.72, 2.98, side * .1, .05, .1, .04)]),
   ];
-  for (const [x, z, lift] of [[-.72, .22, .12], [-.66, -.22, -.14], [.72, .22, -.1], [.78, -.22, .14]]) parts.push(limb([[x, 1.6, z], [x - .04 + lift * .3, .9, z], [x + lift, .12, z]], .105, coat), dot(dark, x + lift - .05, .1, z, .17, .1, .13));
+  for (const [x, z, lift] of [[-.72, .22, .12], [-.66, -.22, -.14], [.72, .22, -.1], [.78, -.22, .14]]) parts.push(...[limb([[x, 1.6, z], [x - .03, .9, z], [x, .12, z]], .105, coat), dot(dark, x - .05, .1, z, .17, .1, .13)].map(part => markLimb(part, Math.sign(lift), x, 1.6, .9)));
   if (rider) parts.push(dot('#f2ede2', .1, 2.85, 0, .3, .5, .32), ...headParts([.05, 3.44, 0], '#9a6a45', '#f4f0e6'), dot('#ffffff', .1, 3.58, 0, .22, .14, .22), ...[-1, 1].map(side => limb([[.05, 2.65, side * .22], [-.15, 2.4, side * .46], [-.12, 1.9, side * .55]], .1, '#f2ede2')));
   return toHumanScale(joinParts(parts));
 }
@@ -118,7 +119,7 @@ function bazaarTent() {
   return joinParts(parts);
 }
 function tourist(shirt: string, kind: number) {
-  return person({ pose: (['photo', 'stand', 'phone', 'photo'] as const)[kind % 4], top: shirt, bottom: ['#5b5648', '#3f4d63', '#8a7a5e'][kind % 3], legs: kind % 3 === 1 ? 'skirt' : kind % 3 ? 'shorts' : 'trousers', hair: kind % 2 ? 'long' : 'short', sunHat: '#e9d7a8', skin: kind % 2 ? '#e0b08c' : '#c98f68' });
+  return person({ pose: (['photo', 'stand', 'phone', 'photo'] as const)[kind % 4], top: shirt, bottom: '#ffffff', legs: kind % 3 === 1 ? 'skirt' : kind % 3 ? 'shorts' : 'trousers', hair: kind % 2 ? 'long' : 'short', sunHat: '#e9d7a8', skin: kind % 2 ? '#e0b08c' : '#c98f68' });
 }
 /** Slender mosque tower on Cairo's horizon. */
 function minaret() {
@@ -149,10 +150,14 @@ export function addGizaScenery(group: THREE.Group, track: TrackDefinition, site:
   const tents = roadside(15, 6, .5, 12).filter(s => s.side > 0);
   ['#c2452f', '#2f7f8a', '#d1952b'].forEach((color, kind) => group.add(scatter(bazaarTent(), painted(.85), tents.filter((_, i) => i % 3 === kind).map(({ x, z, turn }) => ({ x, z, turn, color })))));
   const apart = (s: { x: number; z: number }, gap: number) => tents.every(t => Math.hypot(t.x - s.x, t.z - s.z) > gap);
-  const caravans = [.12, .22, .33, .47, .62, .78, .88].flatMap((lap, n) => alongRoad(track, 50, lap).slice(Math.floor(lap * 50), Math.floor(lap * 50) + 4).map((p, i) => ({ ...beside(p, n % 3 === 1 ? -1 : 1, n % 3 === 1 ? 2.6 : 3.4 + n % 2 * 7), turn: p.heading - Math.PI / 2, i: i + n }))).filter(s => apart(s, 4) && free(s) && distanceToRoad(path, s) > track.halfWidth + 2);
-  ['#b3322c', '#2b6f86', '#7a3f8c'].forEach((cloth, kind) => group.add(scatter(camel(cloth, kind < 2), painted(.95), caravans.filter(c => c.i % 3 === kind))));
+  const caravans = [.12, .22, .33, .47, .62, .78, .88].flatMap((lap, n) => alongRoad(track, 50, lap).slice(Math.floor(lap * 50), Math.floor(lap * 50) + 4).map((p, i) => ({ ...beside(p, n % 3 === 1 ? -1 : 1, n % 3 === 1 ? 2.6 : 3.4 + n % 2 * 7), turn: p.heading - Math.PI / 2, i: i + n, n, behind: i * 5.4 }))).filter(s => apart(s, 4) && free(s) && distanceToRoad(path, s) > track.halfWidth + 2);
+  // Each caravan follows its leader along one track in the sand.
+  const leaders = caravans.filter((c, i) => caravans.findIndex(o => o.n === c.n) === i);
+  ['#b3322c', '#2b6f86', '#7a3f8c'].forEach((cloth, kind) => site.crowd.push({ figures: [{ geometry: camel(cloth, kind < 2), material: painted(.95) }], spots: caravans.filter(c => c.i % 3 === kind).map(c => { const { x, z } = leaders.find(o => o.n === c.n)!; return { x, z, y: .1, behind: c.behind }; }), speed: 1.05, swing: .3, cycle: 2.5, lane: 1.2, reach: 30, least: 15 }));
   const visitors = roadside(70, 2.2, .2, 31).filter(s => apart(s, 3) && caravans.every(c => Math.hypot(c.x - s.x, c.z - s.z) > 2)).map((s, i) => ({ x: s.x, z: s.z, turn: s.turn + (wave(i, 33) - .5) * 2.4, scale: .95 + wave(i, 34) * .15, i }));
-  ['#d8553f', '#3f7fae', '#f1ead8', '#4f9a6a'].forEach((shirt, kind) => group.add(scatter(tourist(shirt, kind), painted(.9), visitors.filter(v => v.i % 4 === kind))));
+  const shirts = ['#c9604c', '#4a7ba0', '#ece6d6', '#5b8f6c', '#d8b36a', '#3c4250'], cloth = ['#5b5648', '#3f4d63', '#8a7a5e', '#cbb894'];
+  [0, 1, 2, 3].forEach(kind => site.crowd.push({ figures: [{ geometry: tourist('#ffffff', kind), material: painted(.9) }], spots: visitors.filter(v => v.i % 7 === kind).map(v => ({ ...v, y: .1 })), ...STAND, tops: shirts, bottoms: cloth }));
+  [0, 1, 2].forEach(kind => site.crowd.push({ figures: [{ geometry: person({ pose: 'walk', top: '#ffffff', bottom: '#ffffff', legs: (['trousers', 'skirt', 'shorts'] as const)[kind], hair: kind === 1 ? 'long' : 'short', sunHat: '#dcc48e', bag: kind === 1 ? undefined : '#5d6a4e' }), material: painted(.9) }], spots: visitors.filter(v => v.i % 7 === kind + 4).map(v => ({ ...v, y: .1 })), ...WALK, speed: 1.2, tops: shirts, bottoms: cloth }));
   group.add(createPalmTrees(roadside(34, 9, .7, 41).filter(s => s.side > 0 && apart(s, 4.5) && free(s, 2)).map((s, i) => ({ x: s.x, z: s.z, turn: i * 2.3, size: 1.1 + wave(i, 43) * .5 }))));
   group.add(scatter(boulder(1, 5, '#94703f', '#dcb981', .7), stone, strew(110, 2.4, 13, r => .12 + r * r * .9).filter(s => free(s) && apart(s, 3.4))));
 

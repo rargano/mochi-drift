@@ -13,9 +13,12 @@ export function tint(geometry: THREE.BufferGeometry, color: string | ((p: THREE.
 
 /** Merges parts that may differ in indexing and spare attributes, and frees them. */
 export function joinParts(parts: THREE.BufferGeometry[]) {
+  const kept = Object.entries({ position: 3, normal: 3, color: 3, gait: 4, dye: 1 }).filter(([name], i) => i < 3 || parts.some(part => part.hasAttribute('gait') || part.hasAttribute('dye') || part.hasAttribute(name)));
   const loose = parts.map(part => {
     const plain = part.index ? part.toNonIndexed() : part.clone();
-    for (const name of Object.keys(plain.attributes)) if (!['position', 'normal', 'color'].includes(name)) plain.deleteAttribute(name);
+    for (const name of Object.keys(plain.attributes)) if (!kept.some(([known]) => known === name)) plain.deleteAttribute(name);
+    // Anything unmarked on a figure that walks stays with its body.
+    for (const [name, size] of kept) if (!plain.hasAttribute(name)) plain.setAttribute(name, new THREE.BufferAttribute(new Float32Array(plain.getAttribute('position').count * size), size));
     part.dispose();
     return plain;
   });

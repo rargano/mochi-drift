@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CHARACTERS, createMochiKart, type Character } from './kart-model';
+import { applyFilmLook } from './film-look';
 import { createStudioEnvironment } from './studio-environment';
 import { createRenderer } from './webgl-notice';
 
@@ -8,9 +9,7 @@ const WIDTH = 500, HEIGHT = 500, FRAME = 1 / 30;
 export function createCharacterPicker(container: HTMLElement, onSelect: (character: Character) => void) {
   const renderer = createRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(WIDTH, HEIGHT);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  applyFilmLook(renderer, 1.05);
   const scene = new THREE.Scene();
   const environment = createStudioEnvironment(renderer);
   scene.environment = environment.texture;

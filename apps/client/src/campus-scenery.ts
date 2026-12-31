@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { distanceToRoad, trackFrame, trackLength, type TrackDefinition } from '@mochi-drift/shared';
 import { addVerge, leafMaterial, leafyTree } from './foliage';
-import { person, taper, toHumanScale } from './people';
+import { person, RUN, taper, toHumanScale, WALK } from './people';
 import { box, dot, joinParts, pole, scatter, tint, type Placement } from './prop-geometry';
 import { GLASS, alongRoad, lampPost, wave, type Site } from './scenery-kit';
 import { blob, flagPole, foodCart, slab, songthaew, tube } from './thai-landmarks';
@@ -182,7 +182,7 @@ export function addCampusScenery(group: THREE.Group, track: TrackDefinition, sit
     return wave(k, n + 3) < .3 ? undefined : { ...local(s, -2.4 + row * 1.05, (k % 18 - 8.5) * .84), y: .85 + row * .62, turn: s.turn, color: shirts[Math.floor(wave(k, n + 2) * 7)] };
   }).filter(s => s !== undefined)), false));
   const players = Array.from({ length: 21 }, (_, i) => ({ x: PITCH.x - 22 + wave(i, 60) * 44, z: PITCH.z - 12 + wave(i, 61) * 24, turn: wave(i, 62) * 6.3, scale: 1.1 }));
-  ['#7a4fb5', '#f0a92c'].forEach((shirt, team) => group.add(scatter(footballer(shirt), painted(.85), players.filter((_, i) => i % 2 === team))));
+  ['#7a4fb5', '#f0a92c'].forEach((shirt, team) => site.crowd.push({ figures: [{ geometry: footballer(shirt), material: painted(.85) }], spots: players.filter((_, i) => i % 2 === team).map((p, i) => { const way = wave(i, team + 90) * 6.3, run = 4 + wave(i, team + 92) * 4; return { ...p, route: [0, .25, .5, .75, 1].map(t => ({ x: p.x + Math.cos(way) * run * (t - .5), z: p.z + Math.sin(way) * run * (t - .5) })) }; }), ...RUN, lane: 1.1 }));
   landmark(tint(new THREE.IcosahedronGeometry(.2, 2), p => new THREE.Color(Math.sin(p.x * 30) * Math.sin(p.y * 30) * Math.sin(p.z * 30) > .2 ? '#222' : '#fafafa')), painted(.5), { x: PITCH.x - 6, z: PITCH.z - 6, turn: 0 }, .32);
   group.add(scatter(floodlight(), painted(.5, .3), [-1, 1].flatMap(x => [-1, 1].map(z => ({ x: PITCH.x + x * 39, z: PITCH.z + z * 25, turn: Math.atan2(z * 25, -x * 39) + (x < 0 ? Math.PI : Math.PI) })))));
 
@@ -206,7 +206,7 @@ export function addCampusScenery(group: THREE.Group, track: TrackDefinition, sit
   const roadside = (count: number, offset: number, phase: number, salt: number) => alongRoad(track, count, phase).map((p, i) => { const side = wave(i, salt) > .5 ? 1 : -1; return { ...beside(p, side, offset + wave(i, salt + 1) * .8), y: .2, p, side, i }; })
     .filter(s => distanceToRoad(path, s) > track.halfWidth + offset - .3);
   const walkers = roadside(110, 2, .3, 70).flatMap(s => [0, 1].slice(0, wave(s.i, 73) > .45 ? 2 : 1).map(n => ({ x: s.x + s.p.nx * n * .85, y: .2, z: s.z + s.p.nz * n * .85, turn: s.p.heading + (wave(s.i, 74) > .5 ? -Math.PI / 2 : Math.PI / 2), scale: .98 + wave(s.i, 75) * .14, n })));
-  ['#7a4fb5', '#c9473f', '#2f6fae', '#d9a02c'].forEach((bag, kind) => group.add(scatter(student(kind % 2 > 0, bag), painted(.85), walkers.filter((_, i) => i % 4 === kind))));
+  ['#7a4fb5', '#c9473f', '#2f6fae', '#d9a02c'].forEach((bag, kind) => site.crowd.push({ figures: [{ geometry: student(kind % 2 > 0, bag), material: painted(.85) }], spots: walkers.filter((_, i) => i % 4 === kind), ...WALK }));
   const racks = roadside(11, 3.4, .55, 80).flatMap(s => Array.from({ length: 7 }, (_, k) => ({ x: s.x + s.p.tx * (k - 3) * .6, y: .2, z: s.z + s.p.tz * (k - 3) * .6, turn: s.p.heading + Math.PI / 2, color: ['#c9473f', '#3f6fae', '#e0b02e', '#4f9a6a', '#e9e6de'][(k + s.i) % 5] })));
   group.add(scatter(bicycle(), painted(.4, .3), racks));
   group.add(scatter(songthaew(), painted(.45, .15), roadside(9, 2.3, .8, 90).map(s => ({ x: s.x, y: s.y, z: s.z, turn: s.p.heading, color: '#7a4fb5' }))));

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { distanceToRoad, type TrackDefinition } from '@mochi-drift/shared';
 import { bicycle } from './campus-scenery';
 import { leafMaterial, leafyTree, addVerge } from './foliage';
-import { headParts, HUMAN_SCALE, person, toHumanScale, type Hair } from './people';
+import { headParts, HUMAN_SCALE, person, RUN, STAND, toHumanScale, WALK, type Hair } from './people';
 import { box, dot, joinParts, limb, pole, scatter, tint, type Placement } from './prop-geometry';
 import { alongRoad, facing, lampPost, landmarkPlacer, towerMaterial, wave, type Site } from './scenery-kit';
 import { slab } from './thai-landmarks';
@@ -46,7 +46,8 @@ function swanBoat() {
   parts.push(box(1.5, .07, 1.35, .1, 2.12, 0, '#ffd166'));
   return toHumanScale(joinParts(parts));
 }
-/** Jogger in mid-stride, heading towards local -x. */
+const SHIRTS = ['#cf5a47', '#3f7fae', '#e0b95a', '#ecebe5', '#5d9a68', '#2b2f36', '#e07a3a'];
+/** Jogger heading towards local -x. */
 function jogger(shirt: string, hair: Hair = 'short') {
   return person({ pose: 'run', top: shirt, bottom: '#23262c', legs: 'shorts', hair, sleeves: hair === 'bun' ? 'none' : 'short', skin: hair === 'bun' ? '#d8a27a' : '#b97f58' });
 }
@@ -87,7 +88,8 @@ export function addBenjakittiScenery(group: THREE.Group, track: TrackDefinition,
   const walk = new THREE.CatmullRomCurve3(SKYWALK.map(p => new THREE.Vector3(...p))).getSpacedPoints(120), offWalk = (s: { x: number; z: number }, gap: number) => walk.every(p => Math.hypot(p.x - s.x, p.z - s.z) > gap);
   landmark(skywalk((x, z) => away({ x, z }) < 1.4), painted(.75), 0, 0, 0, 0);
   const strollers = walk.filter((p, i) => i % 7 === 3 && p.y > 2);
-  group.add(scatter(jogger('#ffb454'), painted(.85), strollers.map((p, i) => ({ x: p.x + .5, y: p.y + .06, z: p.z, turn: i * 2.1 })).filter(s => s.y > 8 || away(s) > .5)));
+  // Strollers on the raised walk keep to a stretch of its deck.
+  site.crowd.push({ figures: [{ geometry: person({ pose: 'walk', top: '#ffffff', bottom: '#ffffff', legs: 'shorts', hair: 'bun' }), material: painted(.85) }], spots: strollers.map(p => { const at = walk.indexOf(p); return { x: p.x, z: p.z, route: walk.slice(Math.max(0, at - 6), at + 7).filter(q => q.y > 2).map(q => ({ x: q.x, y: q.y + .06, z: q.z })) }; }).filter(s => s.route.length > 5 && s.route.every(q => q.y > 8 || away(q) > .5)), ...WALK, lane: .55, tops: SHIRTS, bottoms: ['#23262c', '#3f4d63', '#6b6f73'] });
 
   // West: islands of trees in the wetland. East: open water for the boats.
   const inLake = (s: { x: number; z: number }) => Math.hypot(s.x / 58, s.z / 37) < 1 && away(s) > 13;
@@ -119,10 +121,10 @@ export function addBenjakittiScenery(group: THREE.Group, track: TrackDefinition,
   // Everyone out for exercise. Joggers keep to the red track on both sides.
   const lane = (count: number, offset: number, phase: number) => [-1, 1].flatMap(side => alongRoad(track, count, phase).map((p, i) => ({ ...beside(p, side, offset + wave(i, side + 5) * .9), y: .2, p, i, side, turn: p.heading + (side > 0 ? Math.PI : 0) }))).filter(s => away(s) > offset - .3);
   const joggers = lane(44, 1.7, .3).filter(s => wave(s.i, s.side + 8) > .35);
-  ['#e8604a', '#3f8fc4', '#ffd166', '#f4f4f0', '#62b06f'].forEach((shirt, kind) => group.add(scatter(jogger(shirt, kind % 2 ? 'bun' : 'short'), painted(.85), joggers.filter((_, i) => i % 5 === kind).map(s => ({ x: s.x, y: s.y, z: s.z, turn: s.p.heading + (s.i % 4 ? -1 : 1) * Math.PI / 2 })))));
-  const cyclists = lane(17, 3.7, .7).filter(s => wave(s.i, s.side + 12) > .4).map((s, i) => ({ x: s.x, y: .2, z: s.z, turn: s.p.heading, color: ['#c9473f', '#3f6fae', '#e0b02e', '#4f9a6a'][i % 4] }));
-  group.add(scatter(bicycle(), painted(.4, .3), cyclists));
-  ['#f0f2ee', '#e8702a'].forEach((shirt, kind) => group.add(scatter(rider(shirt), painted(.85), cyclists.filter((_, i) => i % 2 === kind).map(({ color, ...s }) => s))));
+  (['short', 'bun'] as const).forEach((hair, kind) => site.crowd.push({ figures: [{ geometry: jogger('#ffffff', hair), material: painted(.85) }], spots: joggers.filter((_, i) => i % 2 === kind).map(({ x, y, z }) => ({ x, y, z })), ...RUN, reach: 40, tops: SHIRTS }));
+  const cyclists = lane(17, 3.7, .7).filter(s => wave(s.i, s.side + 12) > .4).map(s => ({ x: s.x, y: .2, z: s.z }));
+  // Bicycles travel along local -z.
+  site.crowd.push({ figures: [{ geometry: bicycle(), material: painted(.4, .3), turn: Math.PI / 2, tints: ['#c9473f', '#3f6fae', '#e0b02e', '#4f9a6a'] }, { geometry: rider('#ffffff'), material: painted(.85), turn: Math.PI / 2 }], spots: cyclists, ...STAND, speed: 4.6, lane: .8, reach: 70, least: 14, tops: SHIRTS });
   const seats = lane(26, 5.4, .1);
   group.add(scatter(bench(), painted(.8), seats.map(s => ({ ...s, y: .1 }))));
   group.add(scatter(lampPost(), painted(.45, .6), lane(9, 1, .5).filter(s => (s.i + (s.side > 0 ? 0 : 1)) % 2 === 0).map(s => ({ x: s.x, y: .2, z: s.z, turn: s.turn }))));
