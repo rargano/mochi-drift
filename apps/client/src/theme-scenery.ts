@@ -22,5 +22,5 @@ export function addThemeScenery(group: THREE.Group, track: TrackDefinition) {
   const site = createSite(track), ground = new Set(group.children), animate = SCENERY[track.environment](group, track, site);
   // Of what the track itself laid down, only the checkpoint posts can be walked into.
   const walk = addCrowd(group, track, site.path, site.crowd, group.children.filter(child => !ground.has(child) || child instanceof THREE.Group));
-  return (dt: number, camera?: THREE.Camera) => { animate?.(dt); walk(dt, camera); };
+  return (dt: number, camera?: THREE.Camera, karts?: Parameters<typeof walk>[2]) => { animate?.(dt); walk(dt, camera, karts); };
 }

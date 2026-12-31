@@ -124,7 +124,7 @@ export function addBenjakittiScenery(group: THREE.Group, track: TrackDefinition,
   (['short', 'bun'] as const).forEach((hair, kind) => site.crowd.push({ figures: [{ geometry: jogger('#ffffff', hair), material: painted(.85) }], spots: joggers.filter((_, i) => i % 2 === kind).map(({ x, y, z }) => ({ x, y, z })), ...RUN, reach: 40, tops: SHIRTS }));
   const cyclists = lane(17, 3.7, .7).filter(s => wave(s.i, s.side + 12) > .4).map(s => ({ x: s.x, y: .2, z: s.z }));
   // Bicycles travel along local -z.
-  site.crowd.push({ figures: [{ geometry: bicycle(), material: painted(.4, .3), turn: Math.PI / 2, tints: ['#c9473f', '#3f6fae', '#e0b02e', '#4f9a6a'] }, { geometry: rider('#ffffff'), material: painted(.85), turn: Math.PI / 2 }], spots: cyclists, ...STAND, speed: 4.6, lane: .8, reach: 70, least: 14, tops: SHIRTS });
+  site.crowd.push({ figures: [{ geometry: bicycle(), material: painted(.4, .3), turn: Math.PI / 2, tints: ['#c9473f', '#3f6fae', '#e0b02e', '#4f9a6a'] }, { geometry: rider('#ffffff'), material: painted(.85), turn: Math.PI / 2 }], spots: cyclists, ...STAND, speed: 4.6, lane: .8, reach: 70, least: 14, room: 2.2, tops: SHIRTS });
   const seats = lane(26, 5.4, .1);
   group.add(scatter(bench(), painted(.8), seats.map(s => ({ ...s, y: .1 }))));
   group.add(scatter(lampPost(), painted(.45, .6), lane(9, 1, .5).filter(s => (s.i + (s.side > 0 ? 0 : 1)) % 2 === 0).map(s => ({ x: s.x, y: .2, z: s.z, turn: s.turn }))));

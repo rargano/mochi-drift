@@ -1115,7 +1115,8 @@ function animate() {
   sun.target.position.copy(kart.position);
   sun.position.copy(kart.position).add(sunOffset);
   const sceneryTime = reducedMotion.matches ? 0 : dt;
-  trackView.update(sceneryTime, camera);
+  const kartPlaces = [kart.position, ...(remoteModel ? [remoteModel.root.position] : opponents?.bodies.map(b => b.root.position) ?? [])];
+  trackView.update(sceneryTime, camera, kartPlaces);
   trackSky?.update(camera, sceneryTime);
   // These screens cover the whole scene, so leave the graphics chip idle behind them.
   // A new track is still drawn once there, to prepare its materials before the countdown.
@@ -1124,7 +1125,7 @@ function animate() {
     sceneStale = false;
   }
   qaDriver?.frame(frameSeconds, renderer.info.render.calls, renderer.info.render.triangles);
-  if (!minimapPanel.hidden) drawMinimap(minimap, selectedTrack, [kart.position, ...(remoteModel ? [remoteModel.root.position] : opponents?.bodies.map(b => b.root.position) ?? [])]);
+  if (!minimapPanel.hidden) drawMinimap(minimap, selectedTrack, kartPlaces);
   requestAnimationFrame(animate);
 }
 

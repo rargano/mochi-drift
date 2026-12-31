@@ -104,8 +104,8 @@ export function createTrackView(track: TrackDefinition) {
   if (birds) group.add(birds.mesh);
   return {
     group,
-    /** Moves water, boats, trains and sky lanterns. */
-    update(dt: number, camera?: THREE.Camera) { updateAtmosphere(dt); surface.update(dt); animate(dt, camera); birds?.update(dt); },
+    /** Moves water, boats, trains, sky lanterns and people, who keep clear of `karts`. */
+    update(dt: number, camera?: THREE.Camera, karts?: Parameters<typeof animate>[2]) { updateAtmosphere(dt); surface.update(dt); animate(dt, camera, karts); birds?.update(dt); },
     dispose() {
       const geometries = new Set<THREE.BufferGeometry>(), materials = new Set<THREE.Material>();
       group.traverse(object => {

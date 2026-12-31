@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { TRACKS, distanceToRoad, trackCenterline } from '@mochi-drift/shared';
+import { TRACKS, distanceToRoad, trackCenterline, trackFrame, trackLength } from '@mochi-drift/shared';
 import { createTrackView } from '../src/track-view.ts';
 import { findObstacles, makeLoop } from '../src/crowd.ts';
 
@@ -49,5 +49,41 @@ test('people out of sight are not drawn, and those in view keep their own clothe
   for (const [place, look] of dressed()) assert.equal(look, clothes.get(place));
   view.update(0);
   assert.equal(drawn(), everyone);
+  view.dispose();
+});
+/** Drives beside the kerb of a track, where people walk, and counts those the kart touches. */
+function driveBeside(track, dodging) {
+  const view = createTrackView(track), path = trackCenterline(track), length = trackLength(track), groups = [], touched = new Set();
+  view.group.traverse(object => { if (object.name === 'walkers') groups.push(object); });
+  let onRoad = 0;
+  for (let gone = 0; gone < Math.min(length, 260); gone += 14 / 60) {
+    const p = trackFrame(track, gone / length), kart = { x: p.x + p.nx * (track.halfWidth + 2.4), z: p.z + p.nz * (track.halfWidth + 2.4) };
+    view.update(1 / 60, undefined, dodging ? [kart] : []);
+    groups.forEach((mesh, group) => { for (let i = 0; i < mesh.count; i++) {
+      const [x, y, z] = [12, 13, 14].map(k => mesh.instanceMatrix.array[i * 16 + k]), away = Math.hypot(x - kart.x, z - kart.z);
+      if (y > 2 || away > 12) continue;
+      if (away < 1.25) touched.add(`${group}:${i}`);
+      if (distanceToRoad(path, { x, z }) < track.halfWidth + .4) onRoad++;
+    } });
+  }
+  view.dispose();
+  return { touched: touched.size, onRoad };
+}
+test('people step out of the way of a kart on the pavement, but never into the road', () => {
+  for (const environment of ['giza', 'benjakitti', 'bangkok']) {
+    const track = TRACKS.find(t => t.environment === environment), before = driveBeside(track, false), after = driveBeside(track, true);
+    assert.ok(before.touched >= 10, `${environment}: ${before.touched} people in the way`);
+    assert.ok(after.touched <= before.touched * .2, `${environment}: ${after.touched} of ${before.touched} still hit`);
+    assert.equal(after.onRoad, 0);
+  }
+});
+test('someone who stepped aside goes back to where they were', () => {
+  const track = TRACKS.find(t => t.environment === 'bangkok'), view = createTrackView(track), still = [];
+  view.group.traverse(object => { if (object.name === 'walkers' && object.geometry.attributes.pace.getZ(0) === 0) still.push(object); });
+  const place = () => new THREE.Vector3(still[0].instanceMatrix.array[12], 0, still[0].instanceMatrix.array[14]), home = place();
+  for (let i = 0; i < 30; i++) view.update(1 / 60, undefined, [{ x: home.x + .5, z: home.z }]);
+  assert.ok(Math.hypot(place().x - home.x - .5, place().z - home.z) > 1.4, 'clear of the kart');
+  for (let i = 0; i < 300; i++) view.update(1 / 60, undefined, [{ x: 900, z: 900 }]);
+  assert.ok(place().distanceTo(home) < .01);
   view.dispose();
 });

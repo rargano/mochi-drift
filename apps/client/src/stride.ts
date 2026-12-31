@@ -42,7 +42,8 @@ void stride(inout vec3 p, inout vec3 n) {
     turnLimb(p, n, gait.yz, -pace.z * .8 * leg * abs(gait.x) + run * .12);
   }
   // People standing about shift their weight.
-  if (pace.z == 0.0) { p.x += sin(beat) * .012 * p.y; p.z += sin(beat * .6 + 1.0) * .018 * p.y; }
+  float idle = 1.0 - smoothstep(0.0, .2, pace.z);
+  p.x += sin(beat) * .012 * p.y * idle; p.z += sin(beat * .6 + 1.0) * .018 * p.y * idle;
   float spread = sin(beat) * pace.z;
   p.y -= 1.1 * (1.0 - cos(spread)) - run * .07 * abs(cos(beat));
 }`;

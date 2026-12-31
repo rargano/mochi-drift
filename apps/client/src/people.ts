@@ -112,7 +112,9 @@ export function person({ pose = 'stand', skin = '#c98f68', hairColor = '#1d1512'
       ball(shoes, [ankle[0] - .05, ankle[1] - .042, ankle[2]], [.12, .044, .046], 9, 5), ball(shaded(shoes, .45), [ankle[0] - .05, ankle[1] - .066, ankle[2]], [.13, .02, .05], 9, 4),
     ];
     if (legs === 'shorts') leg.push(markDye(taper([hip, between(hip, knee, .45), between(hip, knee, .84)], .094, .098, bottom, 8), DYE.bottom));
-    if (moving) { for (const part of arm) markLimb(part, -side, shoulder[0], shoulder[1], -elbow[1]); for (const part of leg) markLimb(part, side, hip[0], hip[1], knee[1]); }
+    if (moving) for (const part of arm) markLimb(part, -side, shoulder[0], shoulder[1], -elbow[1]);
+    // Even someone standing may have to step out of a kart's way.
+    if (!stance) for (const part of leg) markLimb(part, side, hip[0], hip[1], knee[1]);
     parts.push(...arm, ...leg);
   }
   if (legs === 'skirt') wear(DYE.bottom, loft([[.47, .235, .255, 0], [.6, .205, .228, 0], [.76, .156, .188, 0], [.85, .118, .168, 0]], bottom, 14));
