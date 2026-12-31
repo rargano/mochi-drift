@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffd7c8" />
+    <meta name="description" content="Mochi Drift เกมแข่งรถ 3D ตัวจิ๋วบนเว็บ" />
+    <title>Mochi Drift — คู่ซิ่งขนมหวาน</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#start-screen">ข้ามไปเมนูเริ่มเกม</a>
+    <main id="app" aria-label="Mochi Drift">
+      <canvas id="game" role="img" aria-label="สนามแข่งรถสามมิติของ Mochi Drift">เบราว์เซอร์นี้ไม่รองรับภาพสนามสามมิติ</canvas>
+
+      <section class="start-screen" id="start-screen" aria-labelledby="game-title">
+        <div id="home-backdrop" class="home-backdrop" aria-hidden="true"></div>
+        <header class="home-topbar">
+          <p class="home-badge">5 นักแข่ง · 9 สนาม</p>
+          <nav class="home-links" aria-label="เมนูเสริม">
+            <button id="online-open" type="button">ห้องออนไลน์ <small>ทดลอง</small></button>
+            <button id="stats-open" type="button">สถิติ</button>
+            <button id="story-replay" type="button">ดูเนื้อเรื่อง</button>
+          </nav>
+        </header>
+        <div class="home-main">
+          <div class="home-menu">
+            <h1 id="game-title"><span>Mochi</span> Drift</h1>
+            <p class="thai-title">คู่ซิ่งขนมหวาน</p>
+            <div class="home-form">
+              <label class="player-name">ชื่อผู้เล่น <input id="player-name" maxlength="20" placeholder="พิมพ์ชื่อของคุณ" autocomplete="nickname" required /></label>
+              <fieldset class="mode-options race-options"><legend>รูปแบบการเล่น</legend>
+                <label><input type="radio" name="race-mode" value="solo" checked /><span>ฝึกคนเดียว</span></label>
+                <label><input type="radio" name="race-mode" value="npc" /><span>แข่งกับ NPC</span></label>
+                <label><input type="radio" name="race-mode" value="tournament" /><span>ทัวร์นาเมนต์</span></label>
+              </fieldset>
+              <fieldset class="mode-options size-options" id="tournament-settings" hidden><legend>จำนวนสนามในทัวร์นาเมนต์</legend>
+                <label><input type="radio" name="tournament-size" value="1" /><span>1 สนาม</span></label>
+                <label><input type="radio" name="tournament-size" value="3" checked /><span>3 สนาม</span></label>
+                <label><input type="radio" name="tournament-size" value="5" /><span>5 สนาม</span></label>
+              </fieldset>
+              <fieldset class="mode-options device-options"><legend>เล่นบนอุปกรณ์ไหน</legend>
+                <label><input type="radio" name="device-mode" value="pc" checked /><span>PC <small>คีย์บอร์ด</small></span></label>
+                <label><input type="radio" name="device-mode" value="mobile" /><span>Mobile <small>พวงมาลัยบนจอ</small></span></label>
+              </fieldset>
+              <label id="npc-settings" hidden>ความเก่งคู่แข่ง <select id="npc-difficulty"><option value="0.8">น้อย</option><option value="1" selected>กลาง</option><option value="1.15">มาก</option></select><small>คู่แข่ง 3 ตัว: เต่าช้าสุด กระต่ายเร็วสุด สุ่มความเร็วใหม่ทุกเกม</small></label>
+              <button id="start-button" type="button">เริ่มเล่น <small>เลือกตัวละคร →</small></button>
+            </div>
+          </div>
+          <aside id="home-ranking" class="home-track" aria-labelledby="home-track-name">
+            <p id="home-track-meta" class="home-track-meta"></p>
+            <h2 id="home-track-name"></h2>
+            <p id="home-track-description"></p>
+            <label class="home-ranking-label">อันดับสนาม <select id="ranking-track"></select></label>
+            <div id="ranking-list"></div>
+          </aside>
+        </div>
+        <div id="home-tracks" class="home-tracks" role="group" aria-label="เลือกสนามที่อยากเล่น"></div>
+        <nav class="legal-links" aria-label="ข้อมูลเกม"><a href="/privacy.html" target="_blank" rel="noopener">ความเป็นส่วนตัว</a><a href="/credits.html" target="_blank" rel="noopener">เครดิตและเครื่องมือ</a></nav>
+      </section>
+
+      <section id="story-scene" class="story-scene" hidden aria-labelledby="story-line" aria-describedby="story-direction">
+        <img class="story-backdrop" src="/mochi-drift-concept.png" alt="ถนนหน้าร้านขนมหวานที่โมจิและมินต์พบกัน" />
+        <div class="story-vignette" aria-hidden="true"></div>
+        <div class="story-actors" aria-hidden="true">
+          <div class="story-actor mochi"><span class="actor-ears">ᘏ⑅ᘏ</span><span class="actor-face"><i>•</i> ᴗ <i>•</i></span><strong>โมจิ</strong></div>
+          <div class="story-bag">ถุงขนม</div>
+          <div class="story-spark">✦</div>
+          <div class="story-actor mint"><span class="actor-ears">∧⑅∧</span><span class="actor-face"><i>¬</i> ᴗ <i>¬</i></span><strong>มินต์</strong></div>
+        </div>
+        <header class="story-topbar"><span>Mochi Drift · เรื่องก่อนออกซิ่ง</span><button id="story-skip" class="secondary-button" type="button">ข้ามฉาก</button></header>
+        <div class="story-dialogue" aria-live="polite">
+          <div id="story-progress" class="story-progress" aria-label="ความคืบหน้าฉากเปิด"></div>
+          <p id="story-speaker" class="story-speaker">ผู้บรรยาย</p>
+          <h2 id="story-line">“เช้าวันหนึ่งหน้าร้านขนมหวาน…”</h2>
+          <p id="story-direction">โมจิถือถุงขนมเดินออกมา ขณะที่มินต์เดินสวนเข้ามา</p>
+          <button id="story-next" type="button">ต่อไป →</button>
+        </div>
+      </section>
+
+      <section id="stats-page" class="stats-page" hidden aria-labelledby="stats-title">
+        <header class="stats-header"><div><p class="eyebrow">Mochi Drift · ผู้ดูแล</p><h2 id="stats-title">รายงานสถิติทุกสนาม</h2></div><button id="stats-close" class="secondary-button" type="button">กลับหน้าแรก</button></header>
+        <p id="stats-message" role="status"></p>
+        <form id="stats-login" class="stats-login"><p>เข้าสู่ระบบผู้ดูแลเพื่อดูสถิติที่บันทึกในเบราว์เซอร์นี้</p><label>ชื่อผู้ใช้<input id="stats-username" autocomplete="username" required /></label><label>รหัสผ่าน<input id="stats-password" type="password" autocomplete="current-password" required /></label><button type="submit">เข้าสู่ระบบ</button></form>
+        <div id="stats-report" hidden>
+          <div class="stats-toolbar"><p id="stats-scope">ข้อมูลในเบราว์เซอร์นี้</p><label>รูปแบบการเล่น <select id="stats-mode"><option value="all">ทั้งหมด</option><option value="solo">ฝึกคนเดียว</option><option value="npc">แข่งกับ NPC</option></select></label><button id="stats-logout" class="secondary-button" type="button">ออกจากระบบ</button></div>
+          <div class="stats-cards" id="stats-cards"></div>
+          <section class="stats-block"><h3>จำนวนครั้งที่จบการแข่งขัน แยกตามสนาม</h3><div id="stats-chart" class="stats-chart" role="img" aria-label="กราฟจำนวนครั้งที่จบการแข่งขันแต่ละสนาม"></div><div class="stats-legend"><span>● ฝึกคนเดียว</span><span>● แข่งกับ NPC</span></div></section>
+          <section class="stats-block"><h3>สรุปทุกสนาม</h3><div class="stats-table-wrap"><table><thead><tr><th scope="col">สนาม</th><th scope="col">จบแข่ง</th><th scope="col">เวลาดีที่สุด</th><th scope="col">คะแนนเฉลี่ย</th></tr></thead><tbody id="stats-summary-body"></tbody></table></div></section>
+          <section class="stats-block"><h3>รายการผลการแข่งขัน</h3><div class="stats-table-wrap"><table><thead><tr><th scope="col">สนาม</th><th scope="col">นักแข่ง</th><th scope="col">โหมด</th><th scope="col">อันดับ</th><th scope="col">เวลา</th><th scope="col">คะแนน</th></tr></thead><tbody id="stats-records-body"></tbody></table></div><p id="stats-empty" hidden>ยังไม่มีผลการแข่งขันที่บันทึกไว้</p></section>
+        </div>
+      </section>
+
+      <section id="online-lobby" class="online-panel" hidden aria-labelledby="online-title">
+        <header><h2 id="online-title">ห้องเพื่อนคู่ซิ่ง</h2><button id="online-back" class="secondary-button" type="button">กลับหน้าแรก</button></header>
+        <p>แข่งออนไลน์ 2 คน · สร้างห้อง ส่งรหัสให้เพื่อน เลือกสนาม แล้วกดพร้อมทั้งสองคน</p>
+        <p id="online-error" role="alert"></p>
+        <div id="online-setup">
+          <label>ตัวละคร <select id="online-character"><option value="mochi">🐰 โมจิ</option><option value="mint">🐱 มินต์</option><option value="cookie">🐶 คุกกี้</option><option value="cocoa">🐻 โกโก้</option><option value="tangmae">🐷 ตังเม</option></select></label>
+          <button id="online-create" type="button">สร้างห้องใหม่</button>
+          <div class="online-join"><label>รหัสจากเพื่อน <input id="online-input" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocomplete="off" /></label><button id="online-join" class="secondary-button" type="button">เข้าห้อง</button></div>
+          <small>เพื่อนต้องเปิดเว็บไซต์จากเซิร์ฟเวอร์เดียวกัน และเลือกตัวละครคนละตัว</small>
+        </div>
+        <div id="online-room" hidden>
+          <p>รหัสห้อง <strong id="online-code"></strong></p>
+          <ul id="online-players" aria-live="polite"></ul>
+          <div><div class="voice-bar" id="voice-bar" hidden role="group" aria-label="คุยด้วยเสียง">
+            <button id="voice-mic" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /><path class="slash" d="M4 3l16 18" /></svg><span></span></button>
+            <button id="voice-peer" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5ZM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" /><path class="slash" d="M4 3l16 18" /></svg><span></span></button>
+            <p id="voice-text" role="status"></p>
+          </div></div>
+          <label>สนาม (เจ้าของห้องเลือก) <select id="online-track"></select></label>
+          <p id="online-status" role="status"></p>
+          <button id="online-ready" type="button">พร้อม</button> <button id="online-leave" class="secondary-button" type="button">ออกจากห้อง</button>
+        </div>
+      </section>
+
+      <section class="pick-screen" id="character-select" hidden aria-labelledby="character-title">
+        <header class="pick-header">
+          <div><p class="eyebrow">ขั้น 1 / 2 · เลือกตัวละคร</p><h2 id="character-title">วันนี้ใครจะจับพวงมาลัย?</h2></div>
+          <button class="pick-back" id="character-back" type="button">กลับ</button>
+        </header>
+        <fieldset class="pick-options" id="character-options"><legend>ทั้งห้าตัวขับได้เหมือนกัน เลือกตัวที่ชอบได้เลย</legend></fieldset>
+        <footer class="pick-footer">
+          <p>คู่ซิ่งของคุณ <strong id="selected-character-name" aria-live="polite">โมจิ</strong></p>
+          <button id="character-next" type="button">ต่อไป · เลือกสนาม</button>
+        </footer>
+      </section>
+
+      <section class="pick-screen" id="track-select" hidden aria-labelledby="track-title">
+        <header class="pick-header">
+          <div><p class="eyebrow">ขั้น 2 / 2 · เลือกสนาม</p><h2 id="track-title">วันนี้จะซิ่งที่ไหน?</h2></div>
+          <button class="pick-back" id="track-back" type="button">เปลี่ยนตัวละคร</button>
+        </header>
+        <fieldset class="pick-options" id="track-options"><legend>เลือกสนาม</legend></fieldset>
+        <footer class="pick-footer">
+          <p><span id="selected-track-label">สนามที่เลือก</span> <strong id="selected-track-name" aria-live="polite">วงรอบขนมหวาน</strong></p>
+          <button id="shuffle-tracks" class="shuffle-tracks" type="button" hidden>สุ่มสนาม</button>
+          <button id="race-button" type="button">เริ่มแข่ง · 3 รอบ</button>
+        </footer>
+      </section>
+
+      <section class="hud" id="hud" hidden>
+        <div class="brand"><strong>Mochi Drift</strong><span id="driver-name">นักแข่ง: โมจิ</span><span id="track-name">วงรอบขนมหวาน</span><span id="pickup-count">บูสต์ที่เก็บ: 0</span><span id="rock-count">ก้อนหิน: 0 / 1</span></div>
+        <div class="race-status"><strong id="lap" aria-live="polite">รอบ 1 / 3</strong><span id="timer">00:00.000</span></div>
+        <div class="speed"><strong id="speed">0</strong><span>กม./ชม.</span></div>
+        <div class="boost" id="boost-meter" role="progressbar" aria-label="พลังบูสต์" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="boost-fill"></span></div>
+      </section>
+
+      <aside class="controls" id="controls" hidden>
+        <header class="controls-header">
+          <strong id="controls-title">วิธีเล่น</strong>
+          <button id="controls-toggle" type="button" aria-expanded="true" aria-controls="controls-content" aria-label="ซ่อนวิธีเล่น">ซ่อน</button>
+        </header>
+        <div id="controls-content">
+        <button id="audio-toggle" type="button" aria-pressed="true">เสียง: เปิด</button>
+        <div class="camera-control touch-look">
+          <label for="hud-size">ขนาดปุ่มและ HUD <output for="hud-size" id="hud-size-value"></output></label>
+          <div class="camera-range"><span>เล็ก</span><input id="hud-size" type="range" min="60" max="120" step="5" /><span>ใหญ่</span></div>
+          <label for="hud-opacity">ความชัด <output for="hud-opacity" id="hud-opacity-value"></output></label>
+          <div class="camera-range"><span>จาง</span><input id="hud-opacity" type="range" min="20" max="100" step="5" /><span>ชัด</span></div>
+          <button id="hud-reset" type="button">คืนค่าเริ่มต้น</button>
+        </div>
+        <ul class="touch-help"><li>หมุนพวงมาลัยเพื่อเลี้ยว ปล่อยแล้วคืนตรงเอง</li><li>กดดริฟต์ค้างตอนเลี้ยวเพื่อเก็บพลัง ปล่อยแล้วพุ่ง (รถเร่งให้เอง)</li><li>เก็บก้อนหินบนถนน แล้วกดปุ่มหินเพื่อปา</li></ul>
+        <dl class="control-shortcuts">
+          <div><dt><kbd>WASD</kbd><span class="key-alternative"> / ลูกศร</span></dt><dd>ขับรถ</dd></div>
+          <div><dt><kbd>Space</kbd></dt><dd>ดริฟต์ · เก็บบูสต์</dd></div>
+          <div><dt><kbd>F</kbd></dt><dd>ปาก้อนหิน</dd></div>
+          <div><dt><kbd>R</kbd></dt><dd>คืนรถเข้าสนาม</dd></div>
+        </dl>
+        <div class="item-hints"><span><i class="boost-dot" aria-hidden="true">◆</i> เก็บบูสต์</span><span><i class="rock-dot" aria-hidden="true">●</i> ก้อนหิน · กด F</span><span><i class="cone-dot" aria-hidden="true">▲</i> ชนแล้วช้าลง</span></div>
+        <div class="camera-control">
+          <label for="camera-distance">ระยะกล้อง</label>
+          <div class="camera-range">
+            <button id="camera-near" type="button" aria-label="ปรับกล้องใกล้ขึ้น">ใกล้</button>
+            <input id="camera-distance" type="range" min="6" max="16" step="0.5" value="14" aria-valuetext="ระยะกล้อง 14" />
+            <button id="camera-far" type="button" aria-label="ปรับกล้องไกลขึ้น">ไกล</button>
+          </div>
+        </div>
+        </div>
+      </aside>
+      <aside id="npc-panel" hidden aria-label="สถานะคู่แข่ง">
+        <button id="npc-status-toggle" type="button" aria-expanded="true" aria-controls="npc-status" aria-label="ซ่อนสถานะคู่แข่ง">คู่แข่ง · ซ่อน</button>
+        <p id="npc-status" role="status"></p>
+      </aside>
+      <aside id="minimap-panel" hidden aria-label="แผนที่สนาม"><canvas id="minimap" role="img" width="180" height="180" aria-label="ตำแหน่งรถบนสนาม">แผนที่ย่อแสดงตำแหน่งรถ</canvas><small id="minimap-legend">ชมพู: คุณ · เขียว: เต่า<br />ส้ม: จิ้งจอก · ม่วง: กระต่าย</small></aside>
+      <button id="menu-button" class="secondary-button race-menu" type="button" hidden>เลือกสนามใหม่</button>
+
+      <div class="touch-controls" id="touch-controls" hidden role="group" aria-label="ปุ่มขับรถบนจอ">
+        <div class="touch-wheel" role="img" aria-label="พวงมาลัย ลากหมุนเพื่อเลี้ยว">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <path class="wheel-spoke" d="M22 104 H80 M120 104 H178 M100 120 V178" />
+            <circle class="wheel-rim" cx="100" cy="100" r="86" /><circle class="wheel-grip" cx="100" cy="100" r="86" />
+            <path class="wheel-mark" d="M84 15.5 A86 86 0 0 1 116 15.5" />
+            <circle class="wheel-hub" cx="100" cy="103" r="31" />
+            <g class="wheel-paw"><ellipse cx="100" cy="111" rx="11" ry="9" /><circle cx="86" cy="99" r="5" /><circle cx="95" cy="91" r="5" /><circle cx="105" cy="91" r="5" /><circle cx="114" cy="99" r="5" /></g>
+          </svg>
+        </div>
+        <div class="touch-pedals">
+          <div class="touch-pedal" data-pedal="drift">ดริฟต์</div>
+          <div class="touch-pedal" data-pedal="brake">เบรก</div>
+          <div class="touch-pedal" data-pedal="gas">คันเร่ง</div>
+        </div>
+        <button class="touch-item" type="button" aria-label="ยังไม่มีก้อนหิน"><svg viewBox="0 0 40 34" aria-hidden="true"><path d="M5 22 9 9 20 3l12 6 4 13-8 9H12Z" fill="#8d8a99" stroke="#1d1020" stroke-width="2.5" stroke-linejoin="round" /><path d="m12 12 8-4 5 3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" /></svg>ปาหิน</button>
+        <button class="touch-reset" type="button">คืนรถ</button>
+      </div>
+      <div class="rotate-hint" id="rotate-hint" hidden role="status">
+        <svg viewBox="0 0 92 92" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="10" width="30" height="54" rx="6" opacity=".45" /><rect x="30" y="54" width="54" height="30" rx="6" stroke="#ff6f61" /><path d="M50 18c14 0 22 8 22 22m-7-7 7 8 7-8" /></svg>
+        <p><strong>หมุนมือถือเป็นแนวนอน</strong><span id="rotate-message"></span></p>
+      </div>
+
+      <div class="notice" id="notice" hidden role="status" aria-live="polite">บูสต์พร้อม!</div>
+      <div class="race-effects" aria-hidden="true"><span class="boost-label">บูสต์!</span><span class="impact-label">ชน!</span></div>
+      <div id="idle-warning" hidden role="status"></div>
+      <dialog id="idle-dialog" aria-labelledby="idle-title" aria-describedby="idle-description">
+        <h2 id="idle-title">กลับหน้าแรกไหม?</h2>
+        <p id="idle-description">รถหยุดนิ่งครบ 45 วินาทีแล้ว เกมพักไว้ให้ชั่วคราว<br />กลับหน้าแรกจะยกเลิกการแข่งขันรอบนี้</p>
+        <div class="idle-actions">
+          <button id="idle-stay" type="button" autofocus>ไม่ เล่นต่อ</button>
+          <button id="idle-leave" class="secondary-button" type="button">ตกลง กลับหน้าแรก</button>
+        </div>
+      </dialog>
+      <div class="countdown" id="countdown" hidden aria-live="assertive">3</div>
+
+      <section class="results" id="results" hidden aria-labelledby="results-title">
+        <p class="eyebrow" id="results-eyebrow">เข้าเส้นชัยแล้ว</p>
+        <h2 id="results-title">โมจิทำได้!</h2>
+        <p id="result-track">วงรอบขนมหวาน</p>
+        <p id="final-time-label">เวลา 3 รอบ</p>
+        <strong id="final-time">00:00.000</strong>
+        <div id="finish-story" class="finish-story" hidden aria-live="polite" tabindex="-1">
+          <div class="finish-confetti" aria-hidden="true"><i>✦</i><i>●</i><i>◆</i><i>✿</i><i>★</i><i>●</i></div>
+          <div class="finish-portrait" aria-hidden="true"><span data-finish-icon>🐰</span><b data-finish-trophy>🏆</b></div>
+          <div class="finish-copy">
+            <p data-finish-kicker>แชมป์คู่ซิ่งขนมหวาน</p>
+            <h3 data-finish-headline>โมจิ คว้าถ้วยอันดับ 1!</h3>
+            <blockquote data-finish-line>“วันนี้ฉันเลี้ยงเอง…แต่ขอขนมชิ้นใหญ่ที่สุดนะ!”</blockquote>
+          </div>
+        </div>
+        <div id="podium"></div>
+        <p id="save-status"></p>
+        <div id="result-ranking"></div>
+        <button id="retry-button" type="button">แข่งอีกครั้ง</button>
+        <button id="change-track" class="secondary-button" type="button">เลือกสนามใหม่</button>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

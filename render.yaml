@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: mochi-drift
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    maxShutdownDelaySeconds: 15
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: ADMIN_USER
+        value: adminx
+      - key: ADMIN_PASSWORD
+        sync: false

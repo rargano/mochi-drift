@@ -1,0 +1,92 @@
+/* Mobile mode: a wheel under the left thumb, pedals under the right, and a slim HUD on top. */
+.touch-controls { position: absolute; inset: 0; z-index: 5; container-type: size; pointer-events: none; color: #fff; font-family: 'Kanit', 'Noto Sans Thai', sans-serif; }
+.touch-controls[hidden], .rotate-hint[hidden], .touch-help, .touch-look { display: none; }
+.touch-controls, .touch-mode #game { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.touch-controls button, .touch-wheel, .touch-pedals { pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; }
+
+.touch-wheel { position: absolute; left: max(20px, 3cqw); bottom: max(12px, 3cqh); width: clamp(140px, 50cqh, 260px); aspect-ratio: 1; border-radius: 50%; }
+.touch-wheel svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 10px #1d102080); transition: transform .18s ease-out; }
+.touch-wheel.is-held svg { transition: none; }
+.wheel-rim { fill: none; stroke: #1d1020; stroke-width: 21; }
+.wheel-grip { fill: none; stroke: #fff; stroke-width: 13; }
+.wheel-mark { fill: none; stroke: #ff6f61; stroke-width: 13; }
+.wheel-spoke { fill: none; stroke: #1d1020; stroke-width: 15; stroke-linecap: round; }
+.wheel-hub { fill: #ff6f61; stroke: #1d1020; stroke-width: 6; }
+.wheel-paw { fill: #fff; }
+.touch-wheel.is-held .wheel-grip { stroke: #ffe3dc; }
+
+.touch-pedals { position: absolute; right: max(20px, 3cqw); bottom: max(12px, 3cqh); display: grid; grid-template: "gap drift" min(22cqh, 96px) "brake gas" min(31cqh, 150px) / auto auto; gap: 10px; align-items: end; }
+.touch-pedal { display: grid; place-items: end center; width: clamp(78px, 25cqh, 120px); padding-bottom: 8px; border: 3px solid #1d1020; border-radius: 16px; font-size: 1.05rem; font-weight: 600; line-height: 1.2; color: #1d1020; }
+.touch-pedal[data-pedal='gas'] { grid-area: gas; height: 100%; background: repeating-linear-gradient(#0000 0 11px, #1d102026 11px 15px), #6fdc9c; }
+.touch-pedal[data-pedal='brake'] { grid-area: brake; height: 82%; background: repeating-linear-gradient(#0000 0 11px, #1d102026 11px 15px), #ff6f61; }
+.touch-pedal[data-pedal='drift'] { grid-area: drift; height: 100%; place-items: center; padding: 0; background: #ffd166; }
+.touch-pedal.is-pressed { transform: scale(.94); filter: brightness(1.18); box-shadow: 0 0 0 4px #fff; }
+
+.touch-item { --pedal: clamp(78px, 25cqh, 120px); --item: clamp(68px, 21cqh, 100px); --beside: calc(var(--pedal) * 1.5 + 10px - var(--item) / 2); position: absolute; right: calc(max(20px, 3cqw) + var(--beside)); bottom: calc(max(12px, 3cqh) + min(31cqh, 150px)); transform-origin: calc(100% + var(--beside)) calc(100% + min(31cqh, 150px)); display: grid; place-items: center; align-content: center; width: var(--item); aspect-ratio: 1; margin: 0; padding: 0; border: 3px solid #1d1020; border-radius: 50%; color: #fff; background: #1d1020b3; box-shadow: none; font: 600 .82rem/1.1 'Kanit', 'Noto Sans Thai', sans-serif; }
+.touch-item:hover, .touch-item:active { transform: none; box-shadow: none; }
+.touch-item svg { width: 48%; opacity: .45; }
+.touch-item.is-ready { color: #1d1020; background: #fff; box-shadow: 0 0 0 4px #ffd166; }
+.touch-item.is-ready svg { opacity: 1; }
+.touch-item.is-ready:active { filter: brightness(.86); }
+
+.touch-reset, #app.touch-mode #controls-toggle { min-height: 44px; margin: 0; padding: 0 14px; border: 0; border-radius: 10px; color: #fff; background: #1d1020b3; box-shadow: none; font: 500 .9rem 'Kanit', 'Noto Sans Thai', sans-serif; }
+.touch-reset { position: absolute; top: 10px; right: 98px; }
+.touch-reset:hover, .touch-reset:active { transform: none; box-shadow: none; }
+
+/* The player picks the size and strength of everything that covers the road. Each piece shrinks into its own corner,
+   and the small buttons keep their size so a finger can still hit them. */
+.touch-wheel, .touch-pedals, .touch-item, .touch-reset, #app.touch-mode :is(.hud, #minimap-panel, #npc-panel) { opacity: var(--hud-opacity); }
+.touch-wheel, .touch-pedals, .touch-item { scale: var(--hud-size); }
+/* The top row has no room to grow on a small phone. */
+#app.touch-mode :is(.hud, #minimap-panel) { scale: min(1, var(--hud-size)); }
+.touch-wheel { transform-origin: 0 100%; }
+.touch-pedals { transform-origin: 100% 100%; }
+#app.touch-mode .hud { transform-origin: 50% 0; }
+#app.touch-mode #minimap-panel { transform-origin: 0 0; }
+
+/* Slim HUD: map, then lap, time and speed in one bar, then two small buttons. */
+#app.touch-mode .hud { inset: 10px 0 auto; justify-content: center; gap: 0; color: #fff; font-family: 'Kanit', 'Noto Sans Thai', sans-serif; }
+#app.touch-mode .brand { display: none; }
+#app.touch-mode .race-status, #app.touch-mode .speed { position: static; transform: none; display: flex; align-items: center; gap: 12px; height: 44px; min-width: 0; padding: 0 12px; border: 0; border-radius: 10px 0 0 10px; background: #1d1020b3; box-shadow: none; backdrop-filter: none; }
+#app.touch-mode .race-status strong { color: #ffd9a0; font-weight: 600; white-space: nowrap; }
+#app.touch-mode .race-status span { min-width: 82px; font-weight: 500; }
+#app.touch-mode .speed { gap: 5px; border-radius: 0 10px 10px 0; padding-left: 0; }
+#app.touch-mode .speed strong { min-width: 1.9em; color: #fff; font: 600 1.6rem/1 'Kanit', sans-serif; text-align: right; font-variant-numeric: tabular-nums; }
+#app.touch-mode .boost { top: 50px; right: auto; left: 50%; width: 200px; height: 10px; transform: translateX(-50%); border: 2px solid #1d1020; background: #1d1020b3; }
+#app.touch-mode .boost span { background: #ffd166; }
+#app.touch-mode #minimap-panel { top: 10px; left: 10px; width: clamp(84px, 25vh, 130px); padding: 4px; border-radius: 12px; }
+#app.touch-mode #minimap-panel small { display: none; }
+#app.touch-mode #npc-panel { top: 10px; left: calc(clamp(84px, 25vh, 130px) * min(1, var(--hud-size)) + 18px); right: auto; padding: 0; background: none; max-width: 210px; }
+#app.touch-mode #npc-status-toggle { min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; color: #fff; background: #1d1020b3; font: 500 .82rem 'Kanit', 'Noto Sans Thai', sans-serif; }
+#app.touch-mode #npc-panel p { padding: 8px 10px; border-radius: 10px; color: #fff; background: #1d1020d9; }
+#app.touch-mode .notice { top: 72px; padding: 7px 18px; font-size: .95rem; white-space: nowrap; }
+
+#app.touch-mode .controls { inset: 10px 10px auto auto; z-index: 6; width: min(300px, calc(100% - 20px)); max-height: calc(100% - 20px); overflow-y: auto; border-radius: 14px; }
+#app.touch-mode .controls.is-collapsed { width: auto; padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; }
+#app.touch-mode .controls-header { position: static; padding: 0; background: none; }
+#app.touch-mode .controls.is-collapsed .controls-header strong, #app.touch-mode .control-shortcuts, #app.touch-mode .item-hints { display: none; }
+#app.touch-mode .touch-look { display: block; }
+.touch-look output { float: right; font-variant-numeric: tabular-nums; }
+.touch-look .camera-range + label { margin-top: 6px; }
+.touch-look #hud-reset { min-height: 40px; margin: 8px 0 0; padding: 6px 12px; border: 1px solid #d7bdae; border-radius: 10px; color: #634a42; background: #fff8ed; box-shadow: none; font-size: .82rem; }
+#app.touch-mode .touch-help { display: block; margin: 12px 0 0; padding-left: 18px; line-height: 1.6; }
+#app.touch-mode .race-menu { position: static; width: 100%; margin-top: 14px; padding: 10px 14px; font-size: .9rem; }
+#app.touch-mode :is(.boost-label, .impact-label) { top: 116px; padding: 4px 18px; font-size: 1.2rem; }
+/* The results scroll, but the way onward always stays in view. */
+#app.touch-mode .results { width: min(680px, calc(100% - 32px)); padding: 14px 22px; }
+#app.touch-mode .results h2 { margin: 0; font-size: 2.2rem; }
+#app.touch-mode .results > .eyebrow { display: none; }
+#app.touch-mode .results > strong { margin-bottom: 8px; font-size: 1.8rem; }
+#app.touch-mode .finish-story { margin: 8px 0; padding: 12px; }
+#app.touch-mode .results > button { position: sticky; bottom: 0; z-index: 2; margin: 8px 6px 4px; padding: 11px 24px; font-size: 1rem; }
+@media (max-width: 640px) {
+  #app.touch-mode .speed span { display: none; }
+  #app.touch-mode .race-status { gap: 8px; padding: 0 6px 0 10px; }
+  #app.touch-mode .race-status span { min-width: 74px; }
+}
+
+.rotate-hint { position: absolute; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; color: #fff; background: #1d1020f2; font: 500 1.05rem/1.6 'Kanit', 'Noto Sans Thai', sans-serif; text-align: center; }
+.rotate-hint svg { width: 92px; }
+.rotate-hint strong { display: block; font-size: 1.5rem; font-weight: 600; }
+.rotate-hint p { margin: 0; }
+.rotate-hint button { margin: 0; }

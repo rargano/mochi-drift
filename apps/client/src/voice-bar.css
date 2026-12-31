@@ -1,0 +1,29 @@
+/* Voice chat: a row in the lobby, two round buttons during a race. */
+.voice-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0; }
+.voice-bar[hidden], .voice-bar [hidden] { display: none; }
+.voice-bar button { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin: 0; padding: 8px 18px; border: 2px solid #1d1020; border-radius: 12px; color: #1d1020; background: #6fdc9c; box-shadow: none; font: 600 1rem 'Kanit', 'Noto Sans Thai', sans-serif; }
+.voice-bar button:hover, .voice-bar button:active { transform: none; box-shadow: none; }
+.voice-bar button:focus-visible { outline: 3px solid #573f8d; outline-offset: 3px; }
+.voice-bar button.is-off { color: #fff; background: #4a3a50; }
+.voice-bar button.is-invited { color: #1d1020; background: #ffd166; }
+.voice-bar button.is-speaking { box-shadow: 0 0 0 4px #ffd166; }
+.voice-bar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.voice-bar .slash { display: none; }
+.voice-bar .is-off .slash { display: inline; }
+.voice-bar p { flex: 1 1 180px; margin: 0; font-size: .95rem; line-height: 1.5; }
+
+.voice-bar.in-race { position: absolute; top: 132px; right: 24px; z-index: 6; flex-direction: row-reverse; flex-wrap: nowrap; margin: 0; max-width: 330px; }
+.voice-bar.in-race button { width: 48px; flex: none; justify-content: center; padding: 0; border-radius: 50%; }
+.voice-bar.in-race button span { display: none; }
+.voice-bar.in-race p { flex: 0 1 auto; padding: 6px 12px; border-radius: 10px; color: #fff; background: #1d1020d9; font: 500 .82rem/1.4 'Kanit', 'Noto Sans Thai', sans-serif; }
+/* Beside the map, under the rivals button, and lower still while that list is open. */
+#app.touch-mode .voice-bar.in-race { top: 64px; left: calc(clamp(84px, 25vh, 130px) * min(1, var(--hud-size)) + 18px); right: auto; flex-flow: row wrap; gap: 8px; width: 104px; }
+#app.touch-mode .voice-bar.in-race button { width: 44px; min-height: 44px; }
+#app.touch-mode .voice-bar.in-race p { width: max-content; max-width: 170px; padding: 4px 8px; font-size: .74rem; pointer-events: none; }
+#app.touch-mode #npc-panel:not([hidden], .is-collapsed) ~ .voice-bar.in-race { top: 104px; }
+/* On a phone held sideways, keep the microphone and ready buttons within easy reach. */
+@media (max-height: 540px) {
+  #online-lobby:has(#online-room:not([hidden])) > p:not(#online-error) { display: none; }
+  #online-players { grid-template-columns: 1fr 1fr; }
+  #online-room > p, .online-panel label, .voice-bar { margin-block: 8px; }
+}

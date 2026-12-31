@@ -1,0 +1,24 @@
+{
+  "name": "@mochi-drift/client",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "build:netlify": "tsc --noEmit && vite build --mode netlify --outDir dist-netlify --emptyOutDir",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@mochi-drift/shared": "0.1.0",
+    "socket.io-client": "^4.8.3",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.180.0",
+    "tsx": "^4.23.13",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.4"
+  }
+}

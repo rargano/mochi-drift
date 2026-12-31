@@ -1,0 +1,16 @@
+services:
+  mochi-drift:
+    build: .
+    init: true
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:?set CLIENT_ORIGIN to the public HTTPS origin}
+      ADMIN_USER: ${ADMIN_USER:-adminx}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set a production admin password}
+      TURN_URLS: ${TURN_URLS:-}
+      TURN_USERNAME: ${TURN_USERNAME:-}
+      TURN_PASSWORD: ${TURN_PASSWORD:-}

@@ -1,0 +1,94 @@
+/* Character and track selection. Shares the title screen's colours, type and buttons. */
+.pick-screen {
+  position: absolute; inset: 0; display: flex; flex-direction: column; gap: clamp(12px, 2.4vh, 24px);
+  padding: clamp(16px, 3vh, 34px) clamp(18px, 4vw, 64px) clamp(14px, 2.4vh, 26px);
+  color: #fff; background: #1d1020; font-family: 'Kanit', 'Noto Sans Thai', sans-serif;
+}
+.pick-screen[hidden] { display: none; }
+.pick-header, .pick-footer { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.pick-header .eyebrow { margin: 0 0 2px; color: #ffd9a0; font-size: .92rem; font-weight: 500; letter-spacing: 0; }
+.pick-header h2 { margin: 0; font-size: clamp(1.6rem, 3.2vw, 2.7rem); font-weight: 600; line-height: 1.25; }
+.pick-back { flex: none; margin: 0; padding: 9px 18px; min-height: 44px; border-radius: 10px; color: #fff; background: #3b2740; box-shadow: none; font-size: .95rem; font-weight: 500; }
+.pick-back:hover { color: #1d1020; background: #fff; transform: none; box-shadow: none; }
+
+.pick-options { flex: 1; min-height: 0; min-width: 0; margin: 0 -6px; padding: 6px; border: 0; overflow: hidden auto; overscroll-behavior: contain; display: grid; gap: clamp(10px, 1.2vw, 18px); }
+.pick-options legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#character-options { grid-template: minmax(220px, 1fr) / repeat(5, minmax(0, 1fr)); }
+#track-options { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(150px, 1fr); }
+
+.pick-card { position: relative; display: block; min-width: 0; min-height: 0; cursor: pointer; }
+.pick-card input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pick-card-content { position: relative; display: block; height: 100%; overflow: hidden; border-radius: 14px; background: #3b2740; transition: box-shadow .15s; }
+.pick-card :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .3s ease, filter .2s; filter: brightness(.68); }
+.track-option img { object-fit: cover; object-position: 60% 50%; }
+.pick-card:hover :is(img, canvas) { filter: none; transform: scale(1.04); }
+.pick-card input:checked + .pick-card-content { box-shadow: 0 0 0 4px #fff; }
+.pick-card input:checked + .pick-card-content :is(img, canvas) { filter: none; }
+.pick-card input:focus-visible + .pick-card-content { outline: 3px solid #ffd166; outline-offset: 5px; }
+.pick-card-caption { position: absolute; inset: auto 0 0; padding: 44px 16px 12px; background: linear-gradient(transparent, #1d1020f0); font-size: .9rem; line-height: 1.4; }
+.pick-card-caption strong { display: block; font-size: clamp(1.05rem, 1.5vw, 1.35rem); font-weight: 600; line-height: 1.3; }
+
+.character-option .pick-card-content { background: var(--character-color); transition: box-shadow .15s, filter .2s; }
+.character-option canvas { filter: none; mask-image: linear-gradient(#000 90%, transparent); }
+.character-option input:not(:checked) + .pick-card-content { filter: brightness(.62); }
+.character-option:hover input:not(:checked) + .pick-card-content { filter: brightness(.85); }
+.character-option canvas { height: 88%; object-fit: contain; object-position: 50% 60%; }
+.character-option .pick-card-caption { padding: 60px 16px 16px; font-size: .92rem; }
+.character-option .pick-card-caption strong { font-size: clamp(1.3rem, 2.2vw, 2.1rem); line-height: 1.2; }
+
+.track-detail { min-width: 0; display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 14px 16px; border-radius: 14px; background: #3b2740; }
+.track-detail svg { flex: 1; min-height: 60px; width: 100%; }
+.track-detail path { fill: none; stroke: #fff; stroke-width: 5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.track-detail circle { r: 5px; fill: #ff6f61; }
+.track-detail p { margin: 0; font-size: .82rem; line-height: 1.5; }
+
+.pick-footer p { margin: 0; font-size: .9rem; }
+.pick-footer strong { display: block; font-size: 1.3rem; font-weight: 600; line-height: 1.3; }
+.pick-footer button { flex: none; min-height: 60px; margin: 0; padding: 0 34px; border-radius: 12px; background: #ff6f61; color: #1d1020; box-shadow: 0 5px 0 #b63a33; font: 600 1.25rem 'Kanit', 'Noto Sans Thai', sans-serif; }
+.pick-footer button:hover { background: #ff8779; transform: translateY(-2px); box-shadow: 0 7px 0 #b63a33; }
+.pick-footer button:active { transform: translateY(4px); box-shadow: 0 1px 0 #b63a33; }
+.pick-screen button:focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
+
+/* Tournament line-up: the order each track will be raced in. */
+.pick-order { position: absolute; top: 10px; left: 10px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #1d1020; background: #ffd166; font-size: 1.25rem; font-weight: 600; }
+.pick-order[hidden], .pick-footer .shuffle-tracks[hidden] { display: none; }
+.pick-footer.is-lineup p { flex: 1; min-width: 0; }
+.pick-footer.is-lineup strong { font-size: 1.05rem; }
+.pick-footer .shuffle-tracks { padding: 0 22px; color: #fff; background: #3b2740; box-shadow: none; font-size: 1rem; font-weight: 500; }
+.pick-footer .shuffle-tracks:hover { color: #1d1020; background: #fff; box-shadow: none; }
+.pick-footer button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+@media (max-width: 1000px) {
+  #track-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .track-detail path { stroke-width: 3; }
+  .pick-header { align-items: flex-start; }
+  .pick-header h2 { font-size: 1.45rem; }
+  .pick-back { padding: 8px 12px; font-size: .85rem; }
+  #character-options { grid-template: repeat(5, minmax(112px, 1fr)) / minmax(0, 1fr); }
+  .character-option canvas { inset: 0 0 0 auto; width: 62%; height: 100%; object-position: 50% 50%; }
+  .character-option .pick-card-caption { inset: 0 38% 0 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px 16px; background: linear-gradient(90deg, #1d1020c7, #1d102000); }
+  .pick-card-caption { padding: 34px 12px 9px; font-size: .8rem; }
+  .pick-footer { flex-direction: column; align-items: stretch; gap: 10px; }
+  .pick-footer p { display: flex; align-items: baseline; gap: 8px; }
+  .pick-footer strong { font-size: 1.1rem; }
+}
+@media (max-height: 560px) and (min-width: 641px) {
+  .pick-header .eyebrow { display: none; }
+  .pick-header h2 { font-size: 1.4rem; }
+  .pick-footer button { min-height: 46px; }
+  #character-options { grid-template-rows: minmax(150px, 1fr); }
+  #track-options { grid-auto-rows: minmax(120px, 1fr); }
+}
+@media (max-height: 500px) and (min-width: 561px) {
+  .pick-screen { gap: 8px; padding-block: 10px; }
+  .character-option .pick-card-caption { padding: 34px 8px 8px; font-size: .68rem; white-space: nowrap; }
+  .character-option .pick-card-caption strong { font-size: 1.1rem; }
+  .track-detail { padding: 8px 10px; gap: 4px; }
+  .track-detail p { display: none; }
+  #track-options { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(112px, 1fr); }
+  .track-option .pick-card-caption { padding: 26px 8px 7px; font-size: .7rem; white-space: nowrap; }
+  .track-option .pick-card-caption strong { font-size: .95rem; }
+  .pick-footer { flex-direction: row; align-items: center; }
+}

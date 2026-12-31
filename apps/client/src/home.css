@@ -1,0 +1,180 @@
+@import url('https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,600;1,800&display=swap');
+
+.start-screen {
+  --ink: #1d1020;
+  --coral: #ff6f61;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(min-content, 1fr) auto auto;
+  gap: clamp(12px, 2.2vh, 24px);
+  padding: clamp(16px, 2.6vh, 30px) clamp(18px, 4vw, 64px) clamp(10px, 1.6vh, 18px);
+  overflow: hidden auto;
+  color: #fff;
+  background: var(--ink);
+  font-family: 'Kanit', 'Noto Sans Thai', sans-serif;
+}
+.start-screen[hidden] { display: none; }
+
+.home-backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.start-screen { isolation: isolate; }
+.home-backdrop img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 62% 40%;
+  opacity: 0; transform: scale(1.07); transition: opacity .9s ease, transform 8s ease-out;
+}
+.home-backdrop img.is-shown { opacity: 1; transform: none; }
+/* Darkens only where text sits, leaving the karts clear. */
+.home-backdrop::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, #1d1020e8 0%, #1d1020b8 24%, #1d102000 50%),
+    linear-gradient(0deg, #1d1020ee 0%, #1d102099 20%, #1d102000 42%),
+    linear-gradient(180deg, #1d102080 0%, #1d102000 16%);
+}
+
+.home-topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; }
+.home-badge { margin: 0; font-size: .95rem; font-weight: 500; text-shadow: 0 1px 8px #1d1020; }
+.home-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.home-links button {
+  margin: 0; padding: 6px 13px; min-height: 36px; border: 0; border-radius: 9px;
+  color: #fff; background: #1d1020b3; box-shadow: none; font-size: .86rem; font-weight: 500;
+}
+.home-links button:hover { background: #fff; color: var(--ink); transform: none; box-shadow: none; }
+.home-links small { opacity: .75; font-size: .78rem; }
+
+.home-main { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; }
+.home-menu { width: min(344px, 100%); align-self: center; }
+.home-menu h1 {
+  margin: 0 0 0 -.03em; font: italic 800 clamp(3.6rem, 6.8vw, 6.4rem)/.84 'Kanit', sans-serif;
+  letter-spacing: -.045em; text-transform: uppercase; text-shadow: 0 6px 0 #1d102073;
+}
+.home-menu h1 span { display: block; color: var(--coral); }
+.thai-title { margin: 14px 0 clamp(12px, 2.4vh, 24px); font-size: clamp(1.05rem, 1.5vw, 1.3rem); font-weight: 500; }
+
+/* Only the start button is solid; every other control stays quiet and shares one height. */
+.home-form { display: grid; gap: 10px; }
+.player-name { font-size: .86rem; font-weight: 500; }
+.player-name input {
+  display: block; width: 100%; height: 42px; margin-top: 5px; padding: 0 13px;
+  border: 1px solid #ffffff73; border-radius: 10px; background: #1d1020cc; color: #fff; font: inherit; font-size: 1rem;
+}
+.player-name input::placeholder { color: #cfc3d2; opacity: 1; }
+.mode-options { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin: 0; padding: 3px; border: 0; border-radius: 10px; background: #1d1020cc; }
+.mode-options legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.mode-options label { position: relative; cursor: pointer; }
+.mode-options input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.mode-options span { display: grid; place-items: center; min-height: 36px; border-radius: 8px; color: #e4dbe6; font-size: .92rem; font-weight: 500; transition: background .15s, color .15s; }
+.mode-options input:checked + span { background: #ffffff38; color: #fff; box-shadow: inset 0 0 0 1px #ffffff8c; }
+.mode-options input:focus-visible + span, .player-name input:focus-visible, .home-card:focus-visible, .start-screen select:focus-visible, .home-links button:focus-visible, #start-button:focus-visible, .legal-links a:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+/* Two choices on one line each: how to race, then what to race with. */
+.device-options span { display: flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
+.device-options small { font-size: .78rem; font-weight: 400; opacity: .85; }
+/* Class selectors here must not undo the hidden attribute. */
+.mode-options[hidden] { display: none; }
+.race-options, .size-options { grid-template-columns: repeat(3, 1fr); }
+.race-options span { padding: 0 4px; text-align: center; white-space: nowrap; }
+#npc-settings { font-size: .92rem; font-weight: 500; }
+#npc-settings[hidden] { display: none; }
+#npc-settings small { display: block; margin-top: 6px; font-size: .82rem; font-weight: 400; line-height: 1.5; }
+.start-screen select { font: inherit; padding: 4px 8px; border: 1px solid #ffffff73; border-radius: 8px; background: #1d1020cc; color: #fff; }
+.start-screen option { background: #fff; color: var(--ink); }
+#npc-difficulty { margin-left: 8px; }
+
+#start-button {
+  display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 50px; margin: 2px 0 0; padding: 0 18px;
+  border-radius: 10px; background: var(--coral); color: var(--ink); box-shadow: 0 3px 0 #b63a33;
+  font: 600 1.25rem 'Kanit', 'Noto Sans Thai', sans-serif;
+}
+#start-button small { font-size: .86rem; font-weight: 500; }
+#start-button:hover { background: #ff8779; transform: translateY(-1px); box-shadow: 0 4px 0 #b63a33; }
+#start-button:active { transform: translateY(2px); box-shadow: 0 1px 0 #b63a33; }
+
+.home-track { width: min(310px, 32%); padding: 14px 16px; border-radius: 14px; background: #1d1020d1; }
+.home-track h2 { margin: 0 0 4px; font-size: 1.3rem; font-weight: 600; line-height: 1.25; }
+.home-track p { margin: 0; font-size: .84rem; line-height: 1.5; }
+.home-track .home-track-meta { color: #ffd9a0; }
+.home-ranking-label { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 12px 0 6px; font-size: .84rem; font-weight: 500; }
+.home-ranking-label select { min-width: 0; max-width: 62%; }
+#ranking-list { max-height: 120px; overflow: auto; font-size: .85rem; }
+#ranking-list p:first-child { font-size: .78rem; opacity: .8; }
+#ranking-list ol { margin: 6px 0 0; padding-left: 20px; font-variant-numeric: tabular-nums; }
+
+/* Always one row of equal cards: they share the width when it is enough, and slide sideways when it is not. */
+.home-tracks {
+  position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(132px, 1fr); gap: 10px;
+  margin: -6px calc(-1 * clamp(18px, 4vw, 64px)); padding: 6px clamp(18px, 4vw, 64px); scroll-padding-inline: clamp(18px, 4vw, 64px);
+  overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none;
+}
+.home-tracks::-webkit-scrollbar { display: none; }
+.home-card {
+  position: relative; display: block; margin: 0; padding: 0; overflow: hidden; aspect-ratio: 16 / 9; max-height: 17vh; width: 100%; scroll-snap-align: center;
+  border-radius: 10px; background: var(--ink); color: #fff; box-shadow: none; transition: transform .2s ease;
+}
+.home-card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 65% 50%; opacity: .72; transition: opacity .2s; }
+.home-card span { position: absolute; inset: auto 0 0; padding: 22px 10px 7px; background: linear-gradient(transparent, #1d1020f0); font-size: .88rem; font-weight: 500; line-height: 1.25; text-align: left; }
+.home-card:hover { transform: translateY(-4px); box-shadow: none; }
+.home-card:hover img, .home-card[aria-pressed='true'] img { opacity: 1; }
+.home-card[aria-pressed='true'] { box-shadow: 0 0 0 3px #fff; }
+.legal-links { display: flex; gap: 20px; }
+.legal-links a { color: #fff; font-size: .82rem; text-underline-offset: 3px; }
+
+@media (max-width: 1000px) {
+  .home-tracks { grid-auto-columns: 150px; }
+  .home-card { aspect-ratio: auto; height: 84px; max-height: none; }
+}
+@media (max-width: 760px) {
+  .start-screen { grid-template-rows: auto auto auto auto; align-content: start; }
+  .home-main { flex-direction: column; align-items: stretch; }
+  .home-menu { width: 100%; padding-top: 24vh; }
+  .home-menu h1 { font-size: clamp(3.4rem, 18vw, 5rem); }
+  .thai-title { margin: 10px 0 14px; }
+  .home-track { width: 100%; }
+  .mode-options span { min-height: 40px; }
+  .player-name input { height: 46px; }
+  .home-badge { display: none; }
+  .home-links { width: 100%; }
+  .home-links button { flex: 1 1 auto; padding: 6px; min-height: 40px; font-size: .84rem; white-space: nowrap; }
+  .home-backdrop { position: fixed; }
+  .home-backdrop img { height: 62%; object-position: 66% 50%; }
+  .home-backdrop::after { background: linear-gradient(180deg, #1d102066 0%, #1d102000 14%, #1d102000 24%, #1d1020 60%); }
+}
+@media (max-height: 720px) and (min-width: 761px) {
+  .home-menu h1 { font-size: clamp(2.8rem, 10vh, 5rem); }
+  .thai-title { margin: 8px 0 12px; }
+  .home-form { gap: 8px; }
+  #start-button { min-height: 46px; }
+  .player-name input { height: 40px; }
+  .mode-options span { min-height: 34px; }
+  .home-card { height: 62px; aspect-ratio: auto; }
+  .home-card span { padding-top: 14px; font-size: .8rem; }
+  #home-track-description { display: none; }
+  #ranking-list { max-height: 80px; }
+}
+@media (prefers-reduced-motion: reduce) { .home-backdrop img { transform: none; } }
+/* A phone on its side: everything needed to start fits without scrolling. */
+@media (max-height: 500px) and (min-width: 561px) {
+  .start-screen { grid-template-rows: auto auto auto auto; gap: 8px; padding-top: 10px; }
+  .home-topbar { flex-wrap: nowrap; }
+  .home-main { gap: 20px; flex-direction: row; align-items: flex-start; }
+  .home-menu { width: min(430px, 56%); padding-top: 0; align-self: flex-start; }
+  .home-menu h1 { font-size: 2.5rem; line-height: 1; }
+  .home-menu h1 span { display: inline; }
+  .thai-title, .device-options small, #npc-settings small { display: none; }
+  .home-form { grid-template-columns: 3fr 2fr; gap: 8px; margin-top: 6px; }
+  .player-name, #npc-settings, #start-button { grid-column: 1 / -1; }
+  .home-form .race-options span { padding: 0 2px; font-size: .8rem; }
+  .player-name input { margin-top: 2px; height: 38px; }
+  .mode-options span { min-height: 36px; font-size: .86rem; }
+  #start-button { min-height: 44px; margin: 0; font-size: 1.15rem; }
+  .home-links { width: auto; flex-wrap: nowrap; }
+  .home-links button { padding: 5px 11px; font-size: .82rem; white-space: nowrap; }
+  .home-track { width: 34%; padding: 10px 14px; }
+  .home-tracks { min-height: 70px; }
+  .home-tracks { grid-auto-columns: 128px; }
+  .home-card { height: 58px; }
+}
+@media (max-height: 500px) and (min-width: 561px) and (max-width: 640px) {
+  .home-menu { width: 100%; }
+  .home-track { display: none; }
+}

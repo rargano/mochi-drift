@@ -1,0 +1,25 @@
+{
+  "name": "mochi-drift",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "predev": "npm run build -w @mochi-drift/shared",
+    "dev": "concurrently -n client,server -c magenta,cyan \"npm run dev -w @mochi-drift/client\" \"npm run dev -w @mochi-drift/server\"",
+    "dev:client": "npm run dev -w @mochi-drift/client",
+    "dev:server": "npm run dev -w @mochi-drift/server",
+    "build": "npm run build -w @mochi-drift/shared && npm run build -w @mochi-drift/client && npm run build -w @mochi-drift/server",
+    "build:netlify": "npm run build -w @mochi-drift/shared && npm run build:netlify -w @mochi-drift/client",
+    "test": "npm run test -w @mochi-drift/shared && npm run test -w @mochi-drift/client && npm run test -w @mochi-drift/server",
+    "typecheck": "npm run typecheck -w @mochi-drift/shared && npm run typecheck -w @mochi-drift/client && npm run typecheck -w @mochi-drift/server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

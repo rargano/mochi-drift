@@ -1,0 +1,22 @@
+import type * as THREE from 'three';
+import type { TrackDefinition } from '@mochi-drift/shared';
+import { addBenjakittiScenery } from './benjakitti-scenery';
+import { addCampusScenery } from './campus-scenery';
+import { addChiangMaiScenery } from './chiangmai-scenery';
+import { addGizaScenery } from './giza-scenery';
+import { addKhaoYaiScenery } from './khaoyai-scenery';
+import { addPattayaScenery } from './pattaya-scenery';
+import { addPhahonScenery } from './phahon-scenery';
+import { createSite, type Site } from './scenery-kit';
+import { addThaiScenery } from './thai-scenery';
+
+type AddScenery = (group: THREE.Group, track: TrackDefinition, site: Site) => ((dt: number) => void) | void;
+const SCENERY: Record<TrackDefinition['environment'], AddScenery> = {
+  giza: addGizaScenery, pattaya: addPattayaScenery, benjakitti: addBenjakittiScenery, chiangmai: addChiangMaiScenery,
+  campus: addCampusScenery, bangkok: addThaiScenery, korat: addThaiScenery, khaoyai: addKhaoYaiScenery, phahon: addPhahonScenery,
+};
+
+/** Props beside the road. Each kind is one instanced draw call; track-view owns disposal. */
+export function addThemeScenery(group: THREE.Group, track: TrackDefinition) {
+  return SCENERY[track.environment](group, track, createSite(track));
+}

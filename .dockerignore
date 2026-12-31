@@ -1,0 +1,10 @@
+node_modules
+**/dist
+**/dist-netlify
+.git
+.build
+output
+*.log
+.env
+.env.*
+!.env.example
