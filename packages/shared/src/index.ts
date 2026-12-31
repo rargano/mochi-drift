@@ -21,6 +21,9 @@ export type { TrackDefinition, TrackFrame, Point2 } from './tracks.js';
 export { createRaceProgress, enterCheckpoint } from './race.js';
 export type { RaceProgress } from './race.js';
 
+export { EMOTES, isValidEmoteId } from './emotes.js';
+export type { EmoteId } from './emotes.js';
+
 export type {
   CharacterId,
   RoomPhase,

@@ -122,6 +122,10 @@ io.on('connection', (socket) => {
     rooms.relayVoice(socket, data);
   });
 
+  socket.on('room:emote', (data) => {
+    rooms.relayEmote(socket, data);
+  });
+
   socket.on('voice:servers', (ack) => {
     if (typeof ack === 'function') ack(rooms.voiceServers(socket));
   });

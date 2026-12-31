@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { CHARACTERS, createMochiKart, type Character } from './kart-model';
 import { createStudioEnvironment } from './studio-environment';
+import { createRenderer } from './webgl-notice';
 
 const WIDTH = 500, HEIGHT = 500, FRAME = 1 / 30;
 /** Cards showing the race models themselves, turning their heads and winking while this screen is open. */
 export function createCharacterPicker(container: HTMLElement, onSelect: (character: Character) => void) {
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+  const renderer = createRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(WIDTH, HEIGHT);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;

@@ -10,6 +10,7 @@ import {
   type RoomState,
   type ServerToClientEvents,
 } from '@mochi-drift/shared';
+import { createEmoteBar } from './emote-bar';
 import { createVoiceBar } from './voice-bar';
 import { createVoiceChat } from './voice-chat';
 import { clearLobbyRecovery, readLobbyRecovery, writeLobbyRecovery } from './lobby-recovery';
@@ -89,9 +90,15 @@ export function initLobby(hooks: OnlineRaceHooks): OnlineController {
   });
   const voiceBar = createVoiceBar(el('voice-bar'), voice);
   voiceBar.render(voice.view());
-  function syncVoice() {
+  const emoteBar = createEmoteBar(el('emote-bar'), el('emote-feed'), emote => {
+    if (!socket?.connected || !room) return false;
+    socket.emit('room:emote', { emote });
+    return true;
+  });
+  function syncTalk() {
     voice.setPeer(localPlayerId, room?.players.find(player => player.id !== localPlayerId)?.id);
     voiceBar.place(room?.players.length === 2, panel.hidden);
+    emoteBar.place(room?.players.length === 2, panel.hidden);
   }
 
   function busy(value: boolean) {
@@ -107,7 +114,7 @@ export function initLobby(hooks: OnlineRaceHooks): OnlineController {
     preparedMatchId = state.matchId;
     hooks.prepare({matchId: state.matchId, trackId: state.trackId, local, peer, gridIndex: state.players.indexOf(local)});
     panel.hidden = true;
-    syncVoice();
+    syncTalk();
     if (state.phase === 'loading') socket?.emit('room:loaded');
   }
 
@@ -128,7 +135,7 @@ export function initLobby(hooks: OnlineRaceHooks): OnlineController {
     el('online-code').textContent = state.roomCode;
     track.value = state.trackId;
     track.disabled = localPlayerId !== state.hostId || state.phase !== 'waiting';
-    syncVoice();
+    syncTalk();
     const list = el('online-players');
     list.replaceChildren();
     for (const player of state.players) {
@@ -160,6 +167,7 @@ export function initLobby(hooks: OnlineRaceHooks): OnlineController {
     room = undefined;
     voice.stop();
     voiceBar.place(false, false);
+    emoteBar.place(false, false);
     preparedMatchId = undefined;
     racing = false;
     setup.hidden = false;
@@ -226,6 +234,7 @@ export function initLobby(hooks: OnlineRaceHooks): OnlineController {
     connected.on('race:peer-update', hooks.peerUpdate);
     connected.on('race:peer-rock', hooks.peerRock);
     connected.on('voice:signal', signal => void voice.receive(signal));
+    connected.on('room:emote', data => emoteBar.receive(room?.players.find(player => player.id === data.playerId)?.name ?? 'เพื่อน', data.emote));
     connected.on('race:result', result => {
       if (pendingFinish?.matchId === result.matchId && result.playerId === localPlayerId) pendingFinish = undefined;
       hooks.result(result);
@@ -385,7 +394,7 @@ export function initLobby(hooks: OnlineRaceHooks): OnlineController {
       hooks.lobby();
       panel.hidden = false;
       home.hidden = true;
-      syncVoice();
+      syncTalk();
       error.textContent = '';
       if (room.phase === 'finished') socket.emit('room:rematch');
       else render(room);

@@ -32,10 +32,11 @@ export function createVoiceLimiter(now = Date.now) {
   };
 }
 
-/** STUN finds a direct route; the optional TURN relay covers networks that block one. */
+/** STUN finds a direct route; the optional TURN relay covers networks that block one.
+ *  Providers show the relay as a bare host:port, and one address without its scheme stops the browser from connecting at all. */
 export function voiceIceServers(env: Record<string, string | undefined> = process.env): IceServer[] {
   const list = (value: string | undefined) => (value ?? '').split(',').map(url => url.trim()).filter(Boolean);
-  const stun = list(env.STUN_URLS ?? 'stun:stun.l.google.com:19302'), turn = list(env.TURN_URLS);
+  const stun = list(env.STUN_URLS ?? 'stun:stun.l.google.com:19302'), turn = list(env.TURN_URLS).map(url => /^turns?:/i.test(url) ? url : `turn:${url}`);
   const servers: IceServer[] = [];
   if (stun.length) servers.push({ urls: stun });
   if (turn.length && env.TURN_USERNAME && env.TURN_PASSWORD) servers.push({ urls: turn, username: env.TURN_USERNAME, credential: env.TURN_PASSWORD });

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ffd7c8" />
     <meta name="description" content="Mochi Drift เกมแข่งรถ 3D ตัวจิ๋วบนเว็บ" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Mochi Drift — คู่ซิ่งขนมหวาน</title>
   </head>
   <body>
@@ -103,11 +104,15 @@
         <div id="online-room" hidden>
           <p>รหัสห้อง <strong id="online-code"></strong></p>
           <ul id="online-players" aria-live="polite"></ul>
-          <div><div class="voice-bar" id="voice-bar" hidden role="group" aria-label="คุยด้วยเสียง">
+          <div class="talk-row"><div class="voice-slot"><div class="voice-bar" id="voice-bar" hidden role="group" aria-label="คุยด้วยเสียง">
             <button id="voice-mic" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /><path class="slash" d="M4 3l16 18" /></svg><span></span></button>
             <button id="voice-peer" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5ZM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" /><path class="slash" d="M4 3l16 18" /></svg><span></span></button>
             <p id="voice-text" role="status"></p>
           </div></div>
+          <div><div class="emote-bar" id="emote-bar" hidden role="group" aria-label="ส่งอีโมจิ">
+            <button id="emote-toggle" type="button" aria-label="ส่งอีโมจิ" aria-expanded="false" aria-controls="emote-menu"><span aria-hidden="true">😊</span><span>ส่งอีโมจิ</span></button>
+            <div id="emote-menu" hidden></div>
+          </div></div></div>
           <label>สนาม (เจ้าของห้องเลือก) <select id="online-track"></select></label>
           <p id="online-status" role="status"></p>
           <button id="online-ready" type="button">พร้อม</button> <button id="online-leave" class="secondary-button" type="button">ออกจากห้อง</button>
@@ -208,6 +213,7 @@
         <p><strong>หมุนมือถือเป็นแนวนอน</strong><span id="rotate-message"></span></p>
       </div>
 
+      <div id="emote-feed" role="status"></div>
       <div class="notice" id="notice" hidden role="status" aria-live="polite">บูสต์พร้อม!</div>
       <div class="race-effects" aria-hidden="true"><span class="boost-label">บูสต์!</span><span class="impact-label">ชน!</span></div>
       <div id="idle-warning" hidden role="status"></div>

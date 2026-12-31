@@ -1,3 +1,5 @@
+import type { EmoteId } from './emotes.js';
+
 // ─── Character & Room Types ─────────────────────────────────────────
 
 export type CharacterId = 'mochi' | 'mint' | 'cookie' | 'cocoa' | 'tangmae';
@@ -120,6 +122,8 @@ export interface ClientToServerEvents {
 
   'voice:signal': (data: VoiceSignal) => void;
 
+  'room:emote': (data: { emote: EmoteId }) => void;
+
   /** Only answered for a player who is in a room. */
   'voice:servers': (ack: (servers: IceServer[]) => void) => void;
 
@@ -150,6 +154,9 @@ export interface ServerToClientEvents {
   'race:peer-rock': (data: PeerRaceRock) => void;
 
   'voice:signal': (data: VoiceSignal) => void;
+
+  /** The other player sent a quick emoji message. */
+  'room:emote': (data: { playerId: string; emote: EmoteId }) => void;
 
   /** A player left explicitly or their reconnect window expired. */
   'room:player-left': (data: { playerId: string; reason: string }) => void;

@@ -3,7 +3,9 @@
 const DEVICE_KEY = 'mochi-drift-device-v1';
 /** The wheel turns this far each way; full lock steers as hard as a held arrow key. */
 export const WHEEL_LOCK = 100;
-const DEAD_ZONE = 4, FULL_STEER = 80;
+const DEAD_ZONE = 4, FULL_STEER = 92, STEER_CURVE = 1.5;
+/** Share of the wheel's width at which a finger turns it one to one; about where the rim is. */
+const FULL_GRIP = .36;
 
 export type DeviceMode = 'pc' | 'mobile';
 
@@ -38,14 +40,22 @@ export function rememberHud(look: HudLook) {
 }
 
 /** New wheel angle in degrees (clockwise positive) after a finger moves around the hub. */
-export function turnWheel(angle: number, from: number, to: number) {
-  const delta = ((to - from + 540) % 360 + 360) % 360 - 180;
+export function turnWheel(angle: number, from: number, to: number, grip = 1) {
+  const delta = (((to - from + 540) % 360 + 360) % 360 - 180) * grip;
   return Math.max(-WHEEL_LOCK, Math.min(WHEEL_LOCK, angle + delta));
 }
-/** Steering for a wheel angle: 1 is full left and -1 full right, matching the keyboard. */
+/** Near the hub a small slide sweeps a wide angle, so the wheel turns by how far the thumb moved instead. */
+export function wheelGrip(distance: number, width: number) {
+  return Math.min(1, distance / (width * FULL_GRIP));
+}
+/** How quickly the kart takes up the wheel. Straightening is faster than turning in, so it does not slide on past a corner. */
+export function wheelResponse(current: number, target: number) {
+  return Math.abs(target) < Math.abs(current) || target * current < 0 ? 16 : 9;
+}
+/** Steering for a wheel angle: 1 is full left and -1 full right, matching the keyboard. Gentle around the middle, for small corrections. */
 export function steerFromWheel(angle: number) {
   const size = Math.max(0, Math.abs(angle) - DEAD_ZONE) / (FULL_STEER - DEAD_ZONE);
-  return size === 0 ? 0 : -Math.sign(angle) * Math.min(1, size);
+  return size === 0 ? 0 : -Math.sign(angle) * Math.min(1, size) ** STEER_CURVE;
 }
 
 const PEDALS = ['gas', 'brake', 'drift'] as const;
@@ -57,7 +67,7 @@ export function createTouchControls(root: HTMLElement, actions: { throwRock(): v
   const pedalArea = find<HTMLElement>('.touch-pedals'), item = find<HTMLButtonElement>('.touch-item');
   const pedals = new Map(PEDALS.map(name => [name, find<HTMLElement>(`[data-pedal="${name}"]`)]));
   const pressed = new Map<number, Pedal>();
-  let wheelPointer: number | undefined, wheelAngle = 0, fingerAngle: number | undefined;
+  let wheelPointer: number | undefined, wheelAngle = 0, fingerAngle: number | undefined, fingerGrip = 1;
 
   const held = (name: Pedal) => [...pressed.values()].includes(name);
   function drawPedals() { for (const [name, element] of pedals) element.classList.toggle('is-pressed', held(name)); }
@@ -67,7 +77,9 @@ export function createTouchControls(root: HTMLElement, actions: { throwRock(): v
   function angleAt(event: PointerEvent) {
     const box = wheel.getBoundingClientRect();
     const x = event.clientX - box.left - box.width / 2, y = event.clientY - box.top - box.height / 2;
-    return Math.hypot(x, y) < box.width * .12 ? undefined : Math.atan2(y, x) * 180 / Math.PI;
+    const distance = Math.hypot(x, y);
+    fingerGrip = wheelGrip(distance, box.width);
+    return distance < box.width * .12 ? undefined : Math.atan2(y, x) * 180 / Math.PI;
   }
   function releaseWheel() {
     wheelPointer = fingerAngle = undefined;
@@ -85,7 +97,7 @@ export function createTouchControls(root: HTMLElement, actions: { throwRock(): v
   wheel.addEventListener('pointermove', event => {
     if (event.pointerId !== wheelPointer) return;
     const next = angleAt(event);
-    if (next !== undefined && fingerAngle !== undefined) wheelAngle = turnWheel(wheelAngle, fingerAngle, next);
+    if (next !== undefined && fingerAngle !== undefined) wheelAngle = turnWheel(wheelAngle, fingerAngle, next, fingerGrip);
     fingerAngle = next;
     drawWheel();
   });

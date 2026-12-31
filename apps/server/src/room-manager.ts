@@ -13,7 +13,7 @@ import type {
   IceServer,
   RaceRockThrow,
 } from '@mochi-drift/shared';
-import { TRACKS, createRaceProgress, crossedCheckpoint, distanceToRoad, enterCheckpoint, getTrack, isValidCharacterId, isValidPlayerName, isValidRoomCode, trackCenterline, VERGE_WIDTH } from '@mochi-drift/shared';
+import { TRACKS, createRaceProgress, crossedCheckpoint, distanceToRoad, enterCheckpoint, getTrack, isValidCharacterId, isValidEmoteId, isValidPlayerName, isValidRoomCode, trackCenterline, VERGE_WIDTH } from '@mochi-drift/shared';
 import { cleanVoiceSignal, createVoiceLimiter, voiceIceServers } from './voice-relay.js';
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 
@@ -71,6 +71,7 @@ export class RoomManager {
   private disconnectedUntil = new Map<string, number>();
   private cleanupTimer: ReturnType<typeof setInterval> | null = null;
   private voiceLimiter = createVoiceLimiter();
+  private lastEmoteAt = new Map<string, number>();
   private io: TypedServer;
 
   constructor(io: TypedServer, private readonly recoveryGraceMs = RECOVERY_GRACE_MS, private readonly resumeDelayMs = RESUME_DELAY_MS, private readonly raceInactivityMs = RACE_INACTIVITY_MS) {
@@ -319,6 +320,19 @@ export class RoomManager {
     if (signal) socket.to(room.roomCode).emit('voice:signal', signal);
   }
 
+  /** Passes a quick emoji message to the other player in any phase. */
+  relayEmote(socket: TypedSocket, data: unknown): void {
+    const room = this.getRoomForSocket(socket.id);
+    const playerId = this.socketPlayers.get(socket.id);
+    const emote = (data as { emote?: unknown } | null | undefined)?.emote;
+    if (!room || !playerId || !isValidEmoteId(emote)) return;
+    // A little under the client's own pause, so network jitter does not lose a message.
+    const now = Date.now();
+    if (now - (this.lastEmoteAt.get(playerId) ?? 0) < 700) return;
+    this.lastEmoteAt.set(playerId, now);
+    socket.to(room.roomCode).emit('room:emote', { playerId, emote });
+  }
+
   voiceServers(socket: TypedSocket): IceServer[] {
     return this.getRoomForSocket(socket.id) ? voiceIceServers() : [];
   }
@@ -433,6 +447,7 @@ export class RoomManager {
     this.clearDisconnectTimer(playerId);
     this.recoveryTokens.delete(playerId);
     this.voiceLimiter.forget(playerId);
+    this.lastEmoteAt.delete(playerId);
     room.loadedPlayers.delete(playerId);
     room.players = room.players.filter(player => player.id !== playerId);
 

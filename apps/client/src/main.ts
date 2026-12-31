@@ -4,6 +4,7 @@ import { CAR_CONFIG, TRACKS, getTrack, trackCenterline, distanceToRoad, TUNNEL_V
 import type { PeerRaceSnapshot, RaceProgress, RaceResult, TrackDefinition } from '@mochi-drift/shared';
 import { CHARACTERS, characterIcon, createMochiKart, type Character } from './kart-model';
 import { createCharacterPicker } from './character-picker';
+import { createRenderer } from './webgl-notice';
 import { createTrackView } from './track-view';
 import { createTrackPicker } from './track-picker';
 import { createTrackItems } from './track-items';
@@ -45,7 +46,9 @@ import './home.css';
 import './pick-screen.css';
 import './touch-controls.css';
 import './voice-bar.css';
-import { DEFAULT_HUD, cleanHud, createTouchControls, preferredDevice, rememberDevice, rememberHud, savedHud, type DeviceMode, type HudLook } from './touch-controls';
+import './emote-bar.css';
+import './webgl-notice.css';
+import { DEFAULT_HUD, cleanHud, createTouchControls, preferredDevice, rememberDevice, rememberHud, savedHud, wheelResponse, type DeviceMode, type HudLook } from './touch-controls';
 
 function mustQuery<T extends Element>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -210,7 +213,7 @@ setCameraDistance(14);
 const scene = new THREE.Scene();
 
 const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 320);
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const renderer = createRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
@@ -964,7 +967,7 @@ function updateKart(dt: number) {
   const maxSpeed = (boostTime > 0 ? CAR_CONFIG.boostTopSpeed : CAR_CONFIG.topSpeed) * (rockSlowTime > 0 ? .45 : 1);
   speed = THREE.MathUtils.clamp(speed, -CAR_CONFIG.reverseTopSpeed, maxSpeed);
   const steerTarget = left || right ? Number(left) - Number(right) : wheel;
-  steering = THREE.MathUtils.damp(steering, steerTarget, 8, dt);
+  steering = THREE.MathUtils.damp(steering, steerTarget, touchMode && !left && !right ? wheelResponse(steering, wheel) : 8, dt);
   const steerGrip = THREE.MathUtils.clamp(Math.abs(speed) / 4, 0, 1);
   const driftFactor = drifting ? 1.42 : 1;
   kart.rotation.y += steering * CAR_CONFIG.steerRate * steerGrip * driftFactor * dt * Math.sign(speed || 1);

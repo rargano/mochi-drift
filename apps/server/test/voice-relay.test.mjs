@@ -22,6 +22,7 @@ test('a relay is offered only when fully configured', () => {
   assert.equal(voiceIceServers({}).length, 1);
   assert.equal(voiceIceServers({ TURN_URLS: 'turn:x' }).length, 1);
   assert.deepEqual(voiceIceServers({ STUN_URLS: '', TURN_URLS: 'turn:x, turns:y', TURN_USERNAME: 'u', TURN_PASSWORD: 'p' }), [{ urls: ['turn:x', 'turns:y'], username: 'u', credential: 'p' }]);
+  assert.deepEqual(voiceIceServers({ STUN_URLS: '', TURN_URLS: 'relay.example.com:3478', TURN_USERNAME: 'u', TURN_PASSWORD: 'p' })[0].urls, ['turn:relay.example.com:3478']);
 });
 
 test('voice reaches only the other player in the same room, in the lobby too', () => {

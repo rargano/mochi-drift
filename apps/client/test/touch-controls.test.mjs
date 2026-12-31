@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_HUD, WHEEL_LOCK, cleanHud, preferredDevice, rememberHud, savedHud, steerFromWheel, turnWheel } from '../src/touch-controls.ts';
+import { DEFAULT_HUD, WHEEL_LOCK, cleanHud, preferredDevice, rememberHud, savedHud, steerFromWheel, turnWheel, wheelGrip, wheelResponse } from '../src/touch-controls.ts';
 
 test('the wheel follows the finger across the ±180° seam and stops at full lock', () => {
   assert.equal(turnWheel(0, -90, -60), 30);
@@ -14,7 +14,20 @@ test('steering is proportional, ignores tiny turns, and matches the keyboard dir
   assert.equal(steerFromWheel(3), 0);
   assert.equal(steerFromWheel(-WHEEL_LOCK), 1);
   assert.equal(steerFromWheel(WHEEL_LOCK), -1);
-  assert.ok(steerFromWheel(-42) > .4 && steerFromWheel(-42) < .6);
+  assert.ok(steerFromWheel(-20) < .12, 'a small turn is a small correction');
+  assert.ok(steerFromWheel(-55) > .35 && steerFromWheel(-55) < .6);
+  for (let angle = 5; angle < WHEEL_LOCK; angle++) assert.ok(steerFromWheel(-angle - 1) >= steerFromWheel(-angle));
+});
+test('sliding near the hub does not spin the wheel, and the rim still turns it one to one', () => {
+  assert.equal(wheelGrip(80, 160), 1);
+  assert.ok(wheelGrip(20, 160) < .4);
+  // The same 10 px slide turns the wheel about as much near the hub as on the rim.
+  const slide = radius => turnWheel(0, 0, 10 / radius * 180 / Math.PI, wheelGrip(radius, 160));
+  assert.ok(Math.abs(slide(22) - slide(57)) < 1);
+});
+test('the kart straightens faster than it turns in', () => {
+  assert.ok(wheelResponse(.8, 0) > wheelResponse(0, .8));
+  assert.ok(wheelResponse(.5, -.5) > wheelResponse(.5, .9));
 });
 test('device choice: a saved one wins, otherwise a finger means mobile', () => {
   globalThis.matchMedia = () => ({ matches: true });
