@@ -1,4 +1,4 @@
-/** On-screen steering wheel, pedals and item button for phones and tablets. */
+/** On-screen steering wheel (called the joystick in the game's menus), pedals and item button for phones and tablets. */
 
 const DEVICE_KEY = 'mochi-drift-device-v1';
 /** The wheel turns this far each way; full lock steers as hard as a held arrow key. */
@@ -61,7 +61,7 @@ export function steerFromWheel(angle: number) {
 const PEDALS = ['gas', 'brake', 'drift'] as const;
 type Pedal = typeof PEDALS[number];
 
-export function createTouchControls(root: HTMLElement, actions: { throwRock(): void; reset(): void }) {
+export function createTouchControls(root: HTMLElement, actions: { throwRock(): void; reset(): void; centerTilt(): void }) {
   const find = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;
   const wheel = find<HTMLElement>('.touch-wheel'), face = find<SVGElement>('.touch-wheel svg');
   const pedalArea = find<HTMLElement>('.touch-pedals'), item = find<HTMLButtonElement>('.touch-item');
@@ -126,6 +126,8 @@ export function createTouchControls(root: HTMLElement, actions: { throwRock(): v
   // Act on touch, not on release, so a throw leaves when the thumb lands.
   item.addEventListener('pointerdown', () => actions.throwRock());
   item.addEventListener('click', event => { if (event.detail === 0) actions.throwRock(); });
+  find<HTMLButtonElement>('.tilt-center').addEventListener('click', () => actions.centerTilt());
+  const tiltDot = find<HTMLElement>('.tilt-gauge i');
   find<HTMLButtonElement>('.touch-reset').addEventListener('click', () => actions.reset());
   root.addEventListener('contextmenu', event => event.preventDefault());
 
@@ -135,6 +137,8 @@ export function createTouchControls(root: HTMLElement, actions: { throwRock(): v
     throttle: () => held('gas') || held('drift') && !held('brake'),
     brake: () => held('brake'),
     drift: () => held('drift'),
+    /** Shows how far a leaning phone is steering: 1 is full left. */
+    drawTilt(steer: number) { tiltDot.style.transform = `translateX(${-steer * 100}%)`; },
     show(visible: boolean) { if (root.hidden === visible) root.hidden = !visible; },
     setRock(ready: boolean) {
       item.classList.toggle('is-ready', ready);

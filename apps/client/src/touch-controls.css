@@ -90,3 +90,26 @@
 .rotate-hint strong { display: block; font-size: 1.5rem; font-weight: 600; }
 .rotate-hint p { margin: 0; }
 .rotate-hint button { margin: 0; }
+
+/* Leaning the phone: the joystick gives way to a small gauge and a button that makes the present lean straight ahead. */
+.touch-tilt { display: none; position: absolute; left: max(20px, 3cqw); bottom: max(12px, 3cqh); width: 150px; gap: 8px; opacity: var(--hud-opacity); }
+#app.tilt-mode .touch-tilt { display: grid; }
+#app.tilt-mode .touch-wheel { display: none; }
+.tilt-gauge { position: relative; height: 16px; border: 3px solid #1d1020; border-radius: 99px; background: linear-gradient(#1d1020, #1d1020) center / 3px 100% no-repeat, #fff; }
+/* Half as wide as the gauge, so moving it by its own width reaches either end. */
+.tilt-gauge i { position: absolute; inset-block: 0; left: calc(25% + 4px); display: block; width: calc(50% - 8px); }
+.tilt-gauge i::after { content: ''; position: absolute; top: -3px; left: 50%; width: 22px; height: 22px; margin-left: -11px; box-sizing: border-box; border: 3px solid #1d1020; border-radius: 50%; background: #ff6f61; }
+
+.tilt-center { min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 10px; color: #fff; background: #1d1020b3; box-shadow: none; font: 500 .9rem 'Kanit', 'Noto Sans Thai', sans-serif; }
+.tilt-center:hover, .tilt-center:active { transform: none; box-shadow: none; }
+
+.steer-pick { min-width: 0; margin: 12px 0 0; padding: 0; border: 0; }
+.steer-pick legend { padding: 0; font-size: .78rem; font-weight: 700; color: #78635a; }
+.steer-pick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; }
+.steer-pick-row label { position: relative; cursor: pointer; }
+.steer-pick-row input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.steer-pick-row span { display: grid; place-items: center; min-height: 44px; border: 2px solid #d7bdae; border-radius: 10px; color: #634a42; background: #fff8ed; font-size: .9rem; }
+.steer-pick-row input:checked + span { border-color: #b2525f; color: #fff; background: #b2525f; }
+.steer-pick-row input:focus-visible + span { outline: 3px solid #573f8d; outline-offset: 2px; }
+.steer-message { margin: 4px 0; font-size: .85rem; line-height: 1.5; }
+.steer-message[hidden], #tilt-settings[hidden], #steer-settings[hidden] { display: none; }

@@ -47,6 +47,7 @@ import './pick-screen.css';
 import './touch-controls.css';
 import './voice-bar.css';
 import './emote-bar.css';
+import { cleanSteerChoice, createTiltSteering, rememberSteerChoice, savedSteerChoice, type SteerMode } from './tilt-steering';
 import './webgl-notice.css';
 import { DEFAULT_HUD, cleanHud, createTouchControls, preferredDevice, rememberDevice, rememberHud, savedHud, wheelResponse, type DeviceMode, type HudLook } from './touch-controls';
 
@@ -294,6 +295,48 @@ const clock = new THREE.Clock();
 const touch = createTouchControls(mustQuery<HTMLElement>('#touch-controls'), {
   throwRock: throwHeldRock,
   reset() { if (raceState === 'racing' && !idleDialog.open && !onlinePaused) resetKart(); },
+  centerTilt() { tilt.setCenter(); showNotice('ตั้งตรงกลางแล้ว'); },
+});
+const tilt = createTiltSteering(() => touch.drawTilt(tilt.steer()));
+let steerChoice = savedSteerChoice();
+const steerInputs = document.querySelectorAll<HTMLInputElement>('input[name="steer-mode"], input[name="steer-mode-race"]');
+const tiltSensitivity = mustQuery<HTMLInputElement>('#tilt-sensitivity');
+function showSteerChoice() {
+  const tilting = touchMode && steerChoice.mode === 'tilt';
+  for (const input of steerInputs) input.checked = input.value === steerChoice.mode;
+  app.classList.toggle('tilt-mode', tilting);
+  mustQuery<HTMLElement>('#steer-settings').hidden = !touchMode;
+  mustQuery<HTMLElement>('#tilt-settings').hidden = !tilting;
+  tiltSensitivity.value = String(steerChoice.sensitivity);
+  mustQuery<HTMLOutputElement>('#tilt-sensitivity-value').value = `${steerChoice.sensitivity}%`;
+  tilt.setSensitivity(steerChoice.sensitivity);
+}
+function steerMessage(text: string) {
+  for (const place of document.querySelectorAll<HTMLElement>('.steer-message')) { place.textContent = text; place.hidden = !text; }
+}
+/** Turns the sensor on during a tap, and hands back the joystick when the phone will not give it. */
+async function startTilt() {
+  const problem = await tilt.start();
+  if (!problem || steerChoice.mode !== 'tilt') return;
+  // The saved choice stays, so a later visit can ask again.
+  steerChoice = { ...steerChoice, mode: 'joystick' };
+  showSteerChoice();
+  const text = problem === 'denied' ? 'เบราว์เซอร์ไม่อนุญาตให้ใช้เซ็นเซอร์ จึงใช้จอยสติ้กแทน' : 'เครื่องนี้ไม่มีเซ็นเซอร์เอียง จึงใช้จอยสติ้กแทน';
+  steerMessage(text);
+  if (inRace()) showNotice(text);
+}
+for (const input of steerInputs) input.addEventListener('change', () => {
+  steerChoice = { ...steerChoice, mode: input.value as SteerMode };
+  rememberSteerChoice(steerChoice);
+  steerMessage('');
+  touch.clear();
+  showSteerChoice();
+  if (steerChoice.mode === 'tilt') void startTilt(); else tilt.stop();
+});
+tiltSensitivity.addEventListener('input', () => {
+  steerChoice = cleanSteerChoice({ ...steerChoice, sensitivity: tiltSensitivity.valueAsNumber });
+  showSteerChoice();
+  rememberSteerChoice(steerChoice);
 });
 const hudInputs = { size: mustQuery<HTMLInputElement>('#hud-size'), opacity: mustQuery<HTMLInputElement>('#hud-opacity') };
 function setHudLook(look: HudLook) {
@@ -320,6 +363,8 @@ function setDevice(mode: DeviceMode) {
   // Leaving the race sits inside the settings panel on a phone, away from racing thumbs.
   if (touchMode) controlsContent.append(menuButton); else minimapPanel.after(menuButton);
   setCameraDistance(touchMode ? 11 : 14);
+  showSteerChoice();
+  if (!touchMode) tilt.stop();
   // Phones get fewer pixels and a smaller shadow map to keep the race smooth.
   renderer.setPixelRatio(pixelRatio());
   sun.shadow.mapSize.setScalar(touchMode ? 1024 : 2048);
@@ -328,6 +373,8 @@ function setDevice(mode: DeviceMode) {
 }
 /** Browsers that allow it switch to full screen and turn the page sideways; others show the rotate hint. */
 async function enterLandscape() {
+  // First, while the tap still counts as permission to ask.
+  if (touchMode && steerChoice.mode === 'tilt') void startTilt();
   if (!touchMode || !matchMedia('(pointer: coarse)').matches) return;
   try {
     if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
@@ -941,7 +988,7 @@ function updateKart(dt: number) {
   const braking = keys.has('KeyS') || keys.has('ArrowDown') || touch.brake();
   const left = keys.has('KeyA') || keys.has('ArrowLeft');
   const right = keys.has('KeyD') || keys.has('ArrowRight');
-  const wheel = touch.steer(), driftHeld = keys.has('Space') || touch.drift();
+  const wheel = touchMode && steerChoice.mode === 'tilt' ? tilt.steer() : touch.steer(), driftHeld = keys.has('Space') || touch.drift();
   const drifting = driftHeld && Math.abs(speed) > CAR_CONFIG.driftMinSpeed;
 
   if (throttle) speed += CAR_CONFIG.acceleration * dt;

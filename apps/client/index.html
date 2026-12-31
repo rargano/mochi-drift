@@ -41,8 +41,13 @@
               </fieldset>
               <fieldset class="mode-options device-options"><legend>เล่นบนอุปกรณ์ไหน</legend>
                 <label><input type="radio" name="device-mode" value="pc" checked /><span>PC <small>คีย์บอร์ด</small></span></label>
-                <label><input type="radio" name="device-mode" value="mobile" /><span>Mobile <small>พวงมาลัยบนจอ</small></span></label>
+                <label><input type="radio" name="device-mode" value="mobile" /><span>Mobile <small>จอยสติ้ก / เอียงเครื่อง</small></span></label>
               </fieldset>
+              <fieldset class="mode-options steer-options" id="steer-settings" hidden><legend>วิธีเลี้ยวบนมือถือ</legend>
+                <label><input type="radio" name="steer-mode" value="joystick" checked /><span>จอยสติ้ก</span></label>
+                <label><input type="radio" name="steer-mode" value="tilt" /><span>เอียงเครื่อง</span></label>
+              </fieldset>
+              <p class="steer-message" role="status" hidden></p>
               <label id="npc-settings" hidden>ความเก่งคู่แข่ง <select id="npc-difficulty"><option value="0.8">น้อย</option><option value="1" selected>กลาง</option><option value="1.15">มาก</option></select><small>คู่แข่ง 3 ตัว: เต่าช้าสุด กระต่ายเร็วสุด สุ่มความเร็วใหม่ทุกเกม</small></label>
               <button id="start-button" type="button">เริ่มเล่น <small>เลือกตัวละคร →</small></button>
             </div>
@@ -158,6 +163,17 @@
         </header>
         <div id="controls-content">
         <button id="audio-toggle" type="button" aria-pressed="true">เสียง: เปิด</button>
+        <fieldset class="camera-control touch-look steer-pick"><legend>โหมดบังคับ</legend>
+          <div class="steer-pick-row">
+            <label><input type="radio" name="steer-mode-race" value="joystick" checked /><span>จอยสติ้ก</span></label>
+            <label><input type="radio" name="steer-mode-race" value="tilt" /><span>เอียงเครื่อง</span></label>
+          </div>
+          <p class="steer-message" role="status" hidden></p>
+          <div id="tilt-settings" hidden>
+            <label for="tilt-sensitivity">ความไวการเอียง <output for="tilt-sensitivity" id="tilt-sensitivity-value"></output></label>
+            <div class="camera-range"><span>น้อย</span><input id="tilt-sensitivity" type="range" min="60" max="150" step="5" /><span>มาก</span></div>
+          </div>
+        </fieldset>
         <div class="camera-control touch-look">
           <label for="hud-size">ขนาดปุ่มและ HUD <output for="hud-size" id="hud-size-value"></output></label>
           <div class="camera-range"><span>เล็ก</span><input id="hud-size" type="range" min="60" max="120" step="5" /><span>ใหญ่</span></div>
@@ -165,7 +181,7 @@
           <div class="camera-range"><span>จาง</span><input id="hud-opacity" type="range" min="20" max="100" step="5" /><span>ชัด</span></div>
           <button id="hud-reset" type="button">คืนค่าเริ่มต้น</button>
         </div>
-        <ul class="touch-help"><li>หมุนพวงมาลัยเพื่อเลี้ยว ปล่อยแล้วคืนตรงเอง</li><li>กดดริฟต์ค้างตอนเลี้ยวเพื่อเก็บพลัง ปล่อยแล้วพุ่ง (รถเร่งให้เอง)</li><li>เก็บก้อนหินบนถนน แล้วกดปุ่มหินเพื่อปา</li></ul>
+        <ul class="touch-help"><li>จอยสติ้ก: หมุนเพื่อเลี้ยว ปล่อยแล้วคืนตรงเอง</li><li>เอียงเครื่อง: เอียงซ้ายขวาเหมือนถือพวงมาลัย กด “ตั้งตรงกลาง” เพื่อใช้ท่าที่ถืออยู่เป็นทางตรง</li><li>กดดริฟต์ค้างตอนเลี้ยวเพื่อเก็บพลัง ปล่อยแล้วพุ่ง (รถเร่งให้เอง)</li><li>เก็บก้อนหินบนถนน แล้วกดปุ่มหินเพื่อปา</li></ul>
         <dl class="control-shortcuts">
           <div><dt><kbd>WASD</kbd><span class="key-alternative"> / ลูกศร</span></dt><dd>ขับรถ</dd></div>
           <div><dt><kbd>Space</kbd></dt><dd>ดริฟต์ · เก็บบูสต์</dd></div>
@@ -191,7 +207,7 @@
       <button id="menu-button" class="secondary-button race-menu" type="button" hidden>เลือกสนามใหม่</button>
 
       <div class="touch-controls" id="touch-controls" hidden role="group" aria-label="ปุ่มขับรถบนจอ">
-        <div class="touch-wheel" role="img" aria-label="พวงมาลัย ลากหมุนเพื่อเลี้ยว">
+        <div class="touch-wheel" role="img" aria-label="จอยสติ้ก ลากหมุนเพื่อเลี้ยว">
           <svg viewBox="0 0 200 200" aria-hidden="true">
             <path class="wheel-spoke" d="M22 104 H80 M120 104 H178 M100 120 V178" />
             <circle class="wheel-rim" cx="100" cy="100" r="86" /><circle class="wheel-grip" cx="100" cy="100" r="86" />
@@ -199,6 +215,10 @@
             <circle class="wheel-hub" cx="100" cy="103" r="31" />
             <g class="wheel-paw"><ellipse cx="100" cy="111" rx="11" ry="9" /><circle cx="86" cy="99" r="5" /><circle cx="95" cy="91" r="5" /><circle cx="105" cy="91" r="5" /><circle cx="114" cy="99" r="5" /></g>
           </svg>
+        </div>
+        <div class="touch-tilt">
+          <div class="tilt-gauge" aria-hidden="true"><i></i></div>
+          <button class="tilt-center" type="button">ตั้งตรงกลาง</button>
         </div>
         <div class="touch-pedals">
           <div class="touch-pedal" data-pedal="drift">ดริฟต์</div>
