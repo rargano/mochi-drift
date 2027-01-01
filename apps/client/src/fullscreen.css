@@ -1,0 +1,22 @@
+/* Full screen: a labelled button on the home page, and an icon in the corner during a race. */
+.fullscreen-toggle { touch-action: manipulation; }
+.fullscreen-toggle[hidden] { display: none; }
+.fullscreen-toggle svg { flex: none; width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.fullscreen-toggle .shrink, .fullscreen-toggle.is-full .grow { display: none; }
+.fullscreen-toggle.is-full .shrink { display: inline; }
+.home-links .fullscreen-toggle:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* Takes the corner, and the menu button moves over. */
+.race-fullscreen { position: absolute; right: 24px; bottom: 24px; display: grid; place-items: center; width: 48px; height: 48px; margin: 0; padding: 0; border-radius: 14px; }
+.race-fullscreen svg { width: 24px; height: 24px; }
+.race-fullscreen:not([hidden]) ~ .race-menu { margin-right: 58px; }
+@media (max-width: 760px) { .race-fullscreen { bottom: 240px; } }
+@media (max-width: 600px) {
+  .race-fullscreen { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); width: 44px; height: 44px; }
+  .controls:not(.is-collapsed) ~ .race-fullscreen { bottom: min(calc(64dvh + 28px), 458px); }
+}
+@media (max-height: 540px) and (min-width: 561px) { .race-fullscreen { right: 16px; bottom: 16px; } }
+
+/* Mobile mode: under the settings button, above the pedals. */
+#app.touch-mode .race-fullscreen { inset: 62px 10px auto auto; width: 44px; height: 44px; border: 0; border-radius: 10px; color: #fff; background: #1d1020b3; box-shadow: none; opacity: var(--hud-opacity); }
+#app.touch-mode .race-fullscreen:is(:hover, :active) { transform: none; }

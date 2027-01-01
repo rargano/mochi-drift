@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_HUD, WHEEL_LOCK, cleanHud, preferredDevice, rememberHud, savedHud, steerFromWheel, turnWheel, wheelGrip, wheelResponse } from '../src/touch-controls.ts';
+import { DEFAULT_HUD, WHEEL_LOCK, cleanHud, createTouchControls, preferredDevice, rememberHud, savedHud, steerFromWheel, turnWheel, wheelGrip, wheelResponse } from '../src/touch-controls.ts';
 
 test('the wheel follows the finger across the ±180° seam and stops at full lock', () => {
   assert.equal(turnWheel(0, -90, -60), 30);
@@ -51,4 +51,67 @@ test('HUD size and strength are remembered, and damaged values stay playable', (
     store.set([...store.keys()][0], '{broken');
     assert.deepEqual(savedHud(), DEFAULT_HUD);
   } finally { globalThis.localStorage = before; }
+});
+
+/** Just enough of a page for the pedals: each part has a box on screen and can be touched. */
+function fakeControls() {
+  const parts = new Map();
+  const part = (name, left = 0, parentElement = null) => {
+    const handlers = {}, classes = new Set();
+    const element = {
+      parentElement, style: {}, classes, captured: [],
+      classList: { add: c => classes.add(c), remove: c => classes.delete(c), toggle: (c, on) => on ? classes.add(c) : classes.delete(c) },
+      addEventListener: (type, f) => (handlers[type] ??= []).push(f),
+      setPointerCapture: id => element.captured.push(id), setAttribute() {},
+      getBoundingClientRect: () => ({ left, right: left + 80, top: 0, bottom: 80, width: 80, height: 80 }),
+      append(child) { child.parentElement = element; },
+      fire: (type, pointerId, clientX = left + 40) => handlers[type]?.forEach(f => f({ pointerId, clientX, clientY: 40 })),
+    };
+    parts.set(name, element);
+    return element;
+  };
+  const right = part('.touch-pedals');
+  part('.touch-tilt');
+  for (const name of ['.touch-wheel', '.touch-wheel svg', '.touch-item', '.tilt-center', '.tilt-gauge i', '.touch-reset']) part(name);
+  ['brake', 'gas', 'drift'].forEach((name, i) => part(`[data-pedal="${name}"]`, 500 + i * 100, right));
+  const touch = createTouchControls({ querySelector: selector => parts.get(selector), addEventListener() {} }, {});
+  const get = selector => parts.get(selector);
+  return { touch, get, drift: get('[data-pedal="drift"]'), gas: get('[data-pedal="gas"]'), brake: get('[data-pedal="brake"]') };
+}
+test('the drift button sits on the left while tilting, and above the pedals with the joystick', () => {
+  const { touch, get, drift, gas, brake } = fakeControls();
+  assert.equal(drift.parentElement, get('.touch-pedals'));
+  touch.setTilting(true);
+  assert.equal(drift.parentElement, get('.touch-tilt'));
+  for (const pedal of [gas, brake]) assert.equal(pedal.parentElement, get('.touch-pedals'));
+  touch.setTilting(false);
+  assert.equal(drift.parentElement, get('.touch-pedals'));
+});
+for (const tilting of [true, false]) test(`two thumbs hold the throttle and drift together (${tilting ? 'tilting' : 'joystick'})`, () => {
+  const { touch, drift, gas } = fakeControls();
+  touch.setTilting(tilting);
+  gas.fire('pointerdown', 1);
+  drift.fire('pointerdown', 2);
+  assert.deepEqual([touch.throttle(), touch.drift()], [true, true]);
+  drift.fire('pointerup', 2);
+  assert.deepEqual([touch.throttle(), touch.drift()], [true, false]);
+  gas.fire('pointerup', 1);
+  assert.equal(touch.throttle(), false);
+});
+test('a thumb still slides from the throttle to the brake', () => {
+  const { touch, gas, brake } = fakeControls();
+  gas.fire('pointerdown', 1);
+  gas.fire('pointermove', 1, 540);
+  assert.deepEqual([touch.throttle(), touch.brake()], [false, true]);
+  assert.ok(brake.classes.has('is-pressed') && !gas.classes.has('is-pressed'));
+});
+test('a drift held while the button changes sides does not stay stuck', () => {
+  const { touch, drift } = fakeControls();
+  touch.setTilting(true);
+  drift.fire('pointerdown', 7);
+  assert.equal(touch.drift(), true);
+  touch.setTilting(true);
+  assert.equal(touch.drift(), true, 'nothing moved, so nothing is let go');
+  touch.setTilting(false);
+  assert.equal(touch.drift(), false);
 });

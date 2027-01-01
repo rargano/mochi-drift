@@ -2,7 +2,7 @@
 .touch-controls { position: absolute; inset: 0; z-index: 5; container-type: size; pointer-events: none; color: #fff; font-family: 'Kanit', 'Noto Sans Thai', sans-serif; }
 .touch-controls[hidden], .rotate-hint[hidden], .touch-help, .touch-look { display: none; }
 .touch-controls, .touch-mode #game { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.touch-controls button, .touch-wheel, .touch-pedals { pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.touch-controls button, .touch-wheel, .touch-pedal { pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; }
 
 .touch-wheel { position: absolute; left: max(20px, 3cqw); bottom: max(12px, 3cqh); width: clamp(140px, 50cqh, 260px); aspect-ratio: 1; border-radius: 50%; }
 .touch-wheel svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 10px #1d102080); transition: transform .18s ease-out; }
@@ -91,16 +91,19 @@
 .rotate-hint p { margin: 0; }
 .rotate-hint button { margin: 0; }
 
-/* Leaning the phone: the joystick gives way to a small gauge and a button that makes the present lean straight ahead. */
-.touch-tilt { display: none; position: absolute; left: max(20px, 3cqw); bottom: max(12px, 3cqh); width: 150px; gap: 8px; opacity: var(--hud-opacity); }
+/* Leaning the phone: the joystick gives way to the drift button, with a small gauge and a button that makes the present lean
+   straight ahead above it. The gauge keeps those two buttons apart. */
+.touch-tilt { display: none; position: absolute; left: max(20px, 3cqw); bottom: max(12px, 3cqh); justify-items: start; gap: 8px; opacity: var(--hud-opacity); }
 #app.tilt-mode .touch-tilt { display: grid; }
 #app.tilt-mode .touch-wheel { display: none; }
-.tilt-gauge { position: relative; height: 16px; border: 3px solid #1d1020; border-radius: 99px; background: linear-gradient(#1d1020, #1d1020) center / 3px 100% no-repeat, #fff; }
+#app.tilt-mode .touch-pedals { grid-template: "brake gas" min(31cqh, 150px) / auto auto; }
+.touch-tilt .touch-pedal[data-pedal='drift'] { grid-area: auto; width: calc(clamp(90px, 28cqh, 135px) * var(--hud-size)); height: calc(min(25cqh, 120px) * var(--hud-size)); }
+.tilt-gauge { position: relative; width: 150px; height: 16px; border: 3px solid #1d1020; border-radius: 99px; background: linear-gradient(#1d1020, #1d1020) center / 3px 100% no-repeat, #fff; }
 /* Half as wide as the gauge, so moving it by its own width reaches either end. */
 .tilt-gauge i { position: absolute; inset-block: 0; left: calc(25% + 4px); display: block; width: calc(50% - 8px); }
 .tilt-gauge i::after { content: ''; position: absolute; top: -3px; left: 50%; width: 22px; height: 22px; margin-left: -11px; box-sizing: border-box; border: 3px solid #1d1020; border-radius: 50%; background: #ff6f61; }
 
-.tilt-center { min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 10px; color: #fff; background: #1d1020b3; box-shadow: none; font: 500 .9rem 'Kanit', 'Noto Sans Thai', sans-serif; }
+.tilt-center { width: 150px; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 10px; color: #fff; background: #1d1020b3; box-shadow: none; font: 500 .9rem 'Kanit', 'Noto Sans Thai', sans-serif; }
 .tilt-center:hover, .tilt-center:active { transform: none; box-shadow: none; }
 
 .steer-pick { min-width: 0; margin: 12px 0 0; padding: 0; border: 0; }

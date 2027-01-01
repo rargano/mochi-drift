@@ -64,7 +64,7 @@ type Pedal = typeof PEDALS[number];
 export function createTouchControls(root: HTMLElement, actions: { throwRock(): void; reset(): void; centerTilt(): void }) {
   const find = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;
   const wheel = find<HTMLElement>('.touch-wheel'), face = find<SVGElement>('.touch-wheel svg');
-  const pedalArea = find<HTMLElement>('.touch-pedals'), item = find<HTMLButtonElement>('.touch-item');
+  const pedalArea = find<HTMLElement>('.touch-pedals'), tiltArea = find<HTMLElement>('.touch-tilt'), item = find<HTMLButtonElement>('.touch-item');
   const pedals = new Map(PEDALS.map(name => [name, find<HTMLElement>(`[data-pedal="${name}"]`)]));
   const pressed = new Map<number, Pedal>();
   let wheelPointer: number | undefined, wheelAngle = 0, fingerAngle: number | undefined, fingerGrip = 1;
@@ -103,7 +103,6 @@ export function createTouchControls(root: HTMLElement, actions: { throwRock(): v
   });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
     wheel.addEventListener(type, event => { if (event.pointerId === wheelPointer) releaseWheel(); });
-    pedalArea.addEventListener(type, event => { if (pressed.delete(event.pointerId)) drawPedals(); });
   }
 
   /** A thumb can slide from one pedal to another without lifting. */
@@ -117,11 +116,17 @@ export function createTouchControls(root: HTMLElement, actions: { throwRock(): v
       }
     }
   }
-  pedalArea.addEventListener('pointerdown', event => {
-    pedalArea.setPointerCapture(event.pointerId);
-    press(event);
-  });
-  pedalArea.addEventListener('pointermove', event => { if (pressed.has(event.pointerId)) press(event); });
+  // Each pedal listens for itself, so it works on either side of the screen.
+  for (const pedal of pedals.values()) {
+    pedal.addEventListener('pointerdown', event => {
+      pedal.setPointerCapture(event.pointerId);
+      press(event);
+    });
+    pedal.addEventListener('pointermove', event => { if (pressed.has(event.pointerId)) press(event); });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
+      pedal.addEventListener(type, event => { if (pressed.delete(event.pointerId)) drawPedals(); });
+    }
+  }
 
   // Act on touch, not on release, so a throw leaves when the thumb lands.
   item.addEventListener('pointerdown', () => actions.throwRock());
@@ -130,6 +135,12 @@ export function createTouchControls(root: HTMLElement, actions: { throwRock(): v
   const tiltDot = find<HTMLElement>('.tilt-gauge i');
   find<HTMLButtonElement>('.touch-reset').addEventListener('click', () => actions.reset());
   root.addEventListener('contextmenu', event => event.preventDefault());
+
+  function clear() {
+    pressed.clear();
+    drawPedals();
+    releaseWheel();
+  }
 
   return {
     steer: () => steerFromWheel(wheelAngle),
@@ -144,10 +155,14 @@ export function createTouchControls(root: HTMLElement, actions: { throwRock(): v
       item.classList.toggle('is-ready', ready);
       item.setAttribute('aria-label', ready ? 'ปาก้อนหิน' : 'ยังไม่มีก้อนหิน');
     },
-    clear() {
-      pressed.clear();
-      drawPedals();
-      releaseWheel();
+    /** Leaning leaves the left thumb free, so drifting moves over to it. With the joystick it stays above the pedals. */
+    setTilting(tilting: boolean) {
+      const drift = pedals.get('drift')!, side = tilting ? tiltArea : pedalArea;
+      if (drift.parentElement === side) return;
+      // A moved button never hears the finger lift.
+      clear();
+      side.append(drift);
     },
+    clear,
   };
 }

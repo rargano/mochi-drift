@@ -21,6 +21,7 @@
             <button id="online-open" type="button">ห้องออนไลน์ <small>ทดลอง</small></button>
             <button id="stats-open" type="button">สถิติ</button>
             <button id="story-replay" type="button">ดูเนื้อเรื่อง</button>
+            <button class="fullscreen-toggle" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="grow" d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" /><path class="shrink" d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5" /></svg><span>เต็มจอ</span></button>
           </nav>
         </header>
         <div class="home-main">
@@ -181,7 +182,7 @@
           <div class="camera-range"><span>จาง</span><input id="hud-opacity" type="range" min="20" max="100" step="5" /><span>ชัด</span></div>
           <button id="hud-reset" type="button">คืนค่าเริ่มต้น</button>
         </div>
-        <ul class="touch-help"><li>จอยสติ้ก: หมุนเพื่อเลี้ยว ปล่อยแล้วคืนตรงเอง</li><li>เอียงเครื่อง: เอียงซ้ายขวาเหมือนถือพวงมาลัย กด “ตั้งตรงกลาง” เพื่อใช้ท่าที่ถืออยู่เป็นทางตรง</li><li>กดดริฟต์ค้างตอนเลี้ยวเพื่อเก็บพลัง ปล่อยแล้วพุ่ง (รถเร่งให้เอง)</li><li>เก็บก้อนหินบนถนน แล้วกดปุ่มหินเพื่อปา</li></ul>
+        <ul class="touch-help"><li>จอยสติ้ก: หมุนเพื่อเลี้ยว ปล่อยแล้วคืนตรงเอง</li><li>เอียงเครื่อง: เอียงซ้ายขวาเหมือนถือพวงมาลัย กด “ตั้งตรงกลาง” เพื่อใช้ท่าที่ถืออยู่เป็นทางตรง ปุ่มดริฟต์อยู่ฝั่งซ้าย</li><li>กดดริฟต์ค้างตอนเลี้ยวเพื่อเก็บพลัง ปล่อยแล้วพุ่ง (รถเร่งให้เอง)</li><li>เก็บก้อนหินบนถนน แล้วกดปุ่มหินเพื่อปา</li></ul>
         <dl class="control-shortcuts">
           <div><dt><kbd>WASD</kbd><span class="key-alternative"> / ลูกศร</span></dt><dd>ขับรถ</dd></div>
           <div><dt><kbd>Space</kbd></dt><dd>ดริฟต์ · เก็บบูสต์</dd></div>
@@ -203,6 +204,7 @@
         <button id="npc-status-toggle" type="button" aria-expanded="true" aria-controls="npc-status" aria-label="ซ่อนสถานะคู่แข่ง">คู่แข่ง · ซ่อน</button>
         <p id="npc-status" role="status"></p>
       </aside>
+      <button id="race-fullscreen" class="fullscreen-toggle secondary-button race-fullscreen" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="grow" d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" /><path class="shrink" d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5" /></svg></button>
       <aside id="minimap-panel" hidden aria-label="แผนที่สนาม"><canvas id="minimap" role="img" width="180" height="180" aria-label="ตำแหน่งรถบนสนาม">แผนที่ย่อแสดงตำแหน่งรถ</canvas><small id="minimap-legend">ชมพู: คุณ · เขียว: เต่า<br />ส้ม: จิ้งจอก · ม่วง: กระต่าย</small></aside>
       <button id="menu-button" class="secondary-button race-menu" type="button" hidden>เลือกสนามใหม่</button>
 
@@ -217,8 +219,8 @@
           </svg>
         </div>
         <div class="touch-tilt">
-          <div class="tilt-gauge" aria-hidden="true"><i></i></div>
           <button class="tilt-center" type="button">ตั้งตรงกลาง</button>
+          <div class="tilt-gauge" aria-hidden="true"><i></i></div>
         </div>
         <div class="touch-pedals">
           <div class="touch-pedal" data-pedal="drift">ดริฟต์</div>

@@ -50,6 +50,8 @@ import './voice-bar.css';
 import './emote-bar.css';
 import { cleanSteerChoice, createTiltSteering, rememberSteerChoice, savedSteerChoice, type SteerMode } from './tilt-steering';
 import './webgl-notice.css';
+import './fullscreen.css';
+import { createFullscreen } from './fullscreen';
 import { DEFAULT_HUD, cleanHud, createTouchControls, preferredDevice, rememberDevice, rememberHud, savedHud, wheelResponse, type DeviceMode, type HudLook } from './touch-controls';
 
 function mustQuery<T extends Element>(selector: string): T {
@@ -164,6 +166,7 @@ const selectedName = mustQuery<HTMLElement>('#selected-track-name');
 const resultTrack = mustQuery<HTMLElement>('#result-track');
 const changeTrack = mustQuery<HTMLButtonElement>('#change-track');
 const menuButton = mustQuery<HTMLButtonElement>('#menu-button');
+const raceFullscreen = mustQuery<HTMLButtonElement>('#race-fullscreen');
 const cameraDistanceInput = mustQuery<HTMLInputElement>('#camera-distance');
 const cameraNearButton = mustQuery<HTMLButtonElement>('#camera-near');
 const cameraFarButton = mustQuery<HTMLButtonElement>('#camera-far');
@@ -305,6 +308,7 @@ function showSteerChoice() {
   const tilting = touchMode && steerChoice.mode === 'tilt';
   for (const input of steerInputs) input.checked = input.value === steerChoice.mode;
   app.classList.toggle('tilt-mode', tilting);
+  touch.setTilting(tilting);
   mustQuery<HTMLElement>('#steer-settings').hidden = !touchMode;
   mustQuery<HTMLElement>('#tilt-settings').hidden = !tilting;
   tiltSensitivity.value = String(steerChoice.sensitivity);
@@ -371,13 +375,20 @@ function setDevice(mode: DeviceMode) {
   sun.shadow.map?.dispose();
   sun.shadow.map = null;
 }
+const onPhone = () => touchMode && matchMedia('(pointer: coarse)').matches;
+// Going full screen by hand in the middle of a race turns the page sideways too.
+const fullscreen = createFullscreen(document.querySelectorAll<HTMLButtonElement>('.fullscreen-toggle'), () => { if (onPhone() && inRace()) void lockLandscape(); });
+raceFullscreen.hidden = true;
 /** Browsers that allow it switch to full screen and turn the page sideways; others show the rotate hint. */
 async function enterLandscape() {
   // First, while the tap still counts as permission to ask.
   if (touchMode && steerChoice.mode === 'tilt') void startTilt();
-  if (!touchMode || !matchMedia('(pointer: coarse)').matches) return;
+  if (!onPhone()) return;
+  await fullscreen.enterForRace();
+  await lockLandscape();
+}
+async function lockLandscape() {
   try {
-    if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
     await (screen.orientation as ScreenOrientation & { lock?(to: string): Promise<void> }).lock?.('landscape');
   } catch { /* iPhones do not support this. */ }
 }
@@ -538,7 +549,7 @@ function openTrackSelection() {
   running = false;
   startScreen.hidden = true;
   results.hidden = hud.hidden = controls.hidden = countdown.hidden = notice.hidden = true;
-  menuButton.hidden = true;
+  menuButton.hidden = raceFullscreen.hidden = true;
   noticeTimer = 0;
   trackSelect.hidden = false;
   preparePicker();
@@ -621,6 +632,7 @@ raceMode = isOnline ? 'online-speed90-v1' : selectedMode() + speedRulesVersion +
   mustQuery<HTMLElement>('#results-eyebrow').textContent = 'เข้าเส้นชัยแล้ว';
   mustQuery<HTMLElement>('#final-time-label').textContent = `เวลา ${selectedTrack.laps} รอบ`;
   menuButton.hidden = false;
+  raceFullscreen.hidden = !fullscreen.supported;
   menuButton.textContent = isOnline ? 'ออกจากห้อง' : tournament ? QUIT_TOURNAMENT : 'เลือกสนามใหม่';
   raceTime = 0;
   countdownRemaining = isOnline ? Number.POSITIVE_INFINITY : 3;
